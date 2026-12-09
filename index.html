@@ -1,0 +1,1014 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الرحلة الرمضانية مع امير المزيني</title>
+<meta name="claude:search" content="الرحلة الرمضانية مع أمير المزيني — لعبة منصات وتحديات رمضانية للأطفال، يقفز فيها أمير المزيني ويجمع النجوم ويضرب الصناديق ليتعلم آيات وأحاديث وأحكام رمضان، مع تحكم بالتعليقات والمشاركات.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:#070d24;color:#f8fafc;font-family:Tahoma,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#h{display:flex;gap:8px;padding:6px;font-weight:700;font-size:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+#h span{background:rgba(255,255,255,.1);border:1px solid rgba(255,209,102,.4);border-radius:99px;padding:3px 12px}
+#mb{background:linear-gradient(135deg,#5eead4,#14b8a6);color:#052024;border:0;border-radius:99px;padding:4px 12px;font:700 13px inherit;font-family:inherit;cursor:pointer}
+canvas{width:min(100vw,calc((100dvh - 120px)*1.6667));aspect-ratio:5/3;background:#111;border-radius:10px;touch-action:none}
+#ov{position:fixed;inset:0;background:rgba(5,8,22,.82);display:flex;align-items:center;justify-content:center;z-index:9}
+.box{background:#0e183a;border:2px solid #ffd166;border-radius:18px;padding:18px;width:min(92vw,520px);max-height:88dvh;overflow:auto;text-align:right;line-height:1.7}
+.box h2,.box h3{margin:0 0 8px;color:#ffd166}.q{font-size:18px;margin:8px 0}.box small{color:#5eead4}
+.b{display:block;width:100%;margin:8px 0;padding:11px;border:0;border-radius:12px;font:700 16px inherit;font-family:inherit;background:linear-gradient(135deg,#ffe08a,#f59e0b);color:#091029;cursor:pointer}
+.b:disabled{opacity:.6}
+.inp{width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(255,209,102,.45);background:rgba(7,13,36,.85);color:#fff;font:600 14px inherit;font-family:inherit}
+.cmt{background:rgba(255,255,255,.06);border:1px solid rgba(255,209,102,.25);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}
+.cmt small{color:#ffd166;display:block;margin-bottom:3px}
+.cmt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.del-btn{background:#ef4444;color:#fff;border:0;border-radius:8px;padding:3px 9px;font:700 11.5px inherit;font-family:inherit;cursor:pointer}
+.admin-bar{background:rgba(46,196,182,.12);border:1px solid rgba(46,196,182,.45);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,209,102,.32);border-radius:12px;padding:8px 10px;text-align:center}
+.stat-box b{display:block;font-size:16px;color:#ffd166;margin-top:2px}
+.stat-box small{font-size:11.5px;color:#cbd5e1}
+#tc{display:none;position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:0;right:0;justify-content:space-between;padding:0 14px;direction:ltr;pointer-events:none}
+#tc div{display:flex;gap:10px;pointer-events:auto}
+#tc button{width:64px;height:64px;border-radius:50%;border:2px solid #ffd166;background:rgba(14,24,58,.7);color:#ffd166;font-size:26px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(hover:none){#tc{display:flex}}
+#t{max-width:92vw;text-align:center;white-space:pre-line;line-height:1.5;position:fixed;top:60px;background:#22c55e;color:#04210f;padding:6px 16px;border-radius:99px;font-weight:700;display:none;z-index:8}
+#rb{position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:10;display:none;align-items:center;gap:8px;padding:10px 18px;border:2px solid #fef08a;border-radius:999px;background:linear-gradient(135deg,#10b981,#047857);color:#fff;font:700 15px inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;animation:pulseFast .7s infinite alternate}
+@keyframes pulseFast{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.05)}}
+</style></head><body>
+<div id="h"><span id="hv"></span><span id="hs"></span><span id="hl"></span><span id="hc"></span><span id="hp"></span><button id="mb" onclick="openMissions()">📋 المهام (13)</button><button id="mb2" style="background:linear-gradient(135deg,#c084fc,#9333ea);color:#fff;border:0;border-radius:99px;padding:4px 12px;font:700 13px inherit;font-family:inherit;cursor:pointer" onclick="openWall()">💬 المشاركات</button></div>
+<canvas id="c" width="640" height="384"></canvas><div id="t"></div><button id="rb" onclick="replyFast()"><span>🤲 اللهم إني صائم</span><b id="rt">3.5s</b></button>
+<div id="tc"><div><button id="bl">◀</button><button id="br">▶</button></div><div><button id="bd">⬇</button><button id="bj">⬆</button></div></div>
+<div id="ov"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'ramadan-amir-game';
+const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+let db = null, auth = null, user = null;
+
+async function initCloud() {
+  if (!firebaseConfig) return;
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    auth = getAuth(app);
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      const cred = await signInWithCustomToken(auth, __initial_auth_token);
+      user = cred.user;
+    } else {
+      const cred = await signInAnonymously(auth);
+      user = cred.user;
+    }
+    if (!user) return;
+
+    // 1. تسجيل اللاعب وحساب العدد الحقيقي للاعبين عبر السحابة
+    const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+    await setDoc(doc(playersCol, user.uid), { uid: user.uid, lastSeen: Date.now() }, { merge: true });
+    onSnapshot(playersCol, (snap) => {
+      const totalPlayers = Math.max(snap.size, 1);
+      window.CM.cnt = totalPlayers;
+      window.CM.entriesCount = Math.max(Number(window.CM.entriesCount) || 0, totalPlayers);
+      if (typeof window.upd === 'function') window.upd();
+      if (typeof window.refreshWallStats === 'function') window.refreshWallStats();
+    }, (err) => console.error(err));
+
+    // 1ب. عداد الدخول الفعلي عبر Firestore
+    const entriesDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'entries');
+    const entriesSnap = await getDoc(entriesDocRef);
+    const currentEntries = entriesSnap.exists() ? (Number(entriesSnap.data().count) || 0) : 0;
+    const nextEntries = currentEntries + 1;
+    await setDoc(entriesDocRef, { count: nextEntries, updatedAt: Date.now() }, { merge: true });
+    onSnapshot(entriesDocRef, (snap) => {
+      if (snap.exists()) {
+        window.CM.entriesCount = Number(snap.data().count) || 0;
+        if (typeof window.refreshWallStats === 'function') window.refreshWallStats();
+      }
+    }, (err) => console.error(err));
+
+    // 2. المزامنة الحية للتعليقات والملاحظات والاقتراحات
+    const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'comments');
+    onSnapshot(commentsCol, (snap) => {
+      const items = [];
+      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (items.length || window.CM.cloudSynced) {
+        window.CM.cloudSynced = true;
+        window.CM.list = items;
+        if (typeof window.renderCommentsList === 'function') window.renderCommentsList();
+        if (typeof window.refreshWallStats === 'function') window.refreshWallStats();
+      }
+    }, (err) => console.error(err));
+
+    // 3. استرجاع التقدم السحابي المحفوظ للمستخدم
+    const progRef = doc(db, 'artifacts', appId, 'users', user.uid, 'progress', 'state');
+    const progSnap = await getDoc(progRef);
+    if (progSnap.exists()) {
+      const d = progSnap.data();
+      if (d && d.si > 0 && typeof window.applyCloudProgress === 'function') {
+        window.applyCloudProgress(d);
+      }
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+window.cloudSaveProgress = async (data) => {
+  if (!db || !user) return;
+  try {
+    await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'progress', 'state'), {
+      ...data,
+      updatedAt: Date.now()
+    }, { merge: true });
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+window.cloudAddComment = async (entry) => {
+  if (!db || !user) return null;
+  try {
+    const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'comments'), {
+      ...entry,
+      uid: user.uid,
+      ts: Date.now()
+    });
+    return ref.id;
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
+};
+
+window.cloudDeleteComment = async (id) => {
+  if (!db || !user || !id) return;
+  try {
+    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'comments', id));
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+initCloud();
+</script>
+<script>
+// محرك الصوت التفاعلي باستخدام Web Audio API بدون ملفات خارجية
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),T=32,W=640,H=384,f=Math.floor;
+let AC;
+function wake(){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC&&AC.state=='suspended')AC.resume();
+  }catch(e){}
+}
+function snd(a,d=.1,t='square',v=.05){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(!AC)return;
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=t;
+    o.frequency.value=a;
+    g.gain.value=v;
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+    o.connect(g);
+    g.connect(AC.destination);
+    o.start();
+    o.stop(AC.currentTime+d);
+  }catch(e){}
+}
+
+// تعريفات المراحل والبطاقات والأسئلة
+const LV=[
+{n:'سوق رمضان',s:['#1a2a6c','#e0885a'],d:'اضرب صناديق ؟ من الأسفل لتتعلم آيات وأحاديث. اقفز على الأعداء، وخذ التمرة 🌴 لتكبر. عند البوابة أجب عن 3 أسئلة.'},
+{n:'حيّ المحظورات',s:['#0b1440','#5b3a8c'],d:'تعلّم ما يُفسد الصيام وما يُمنع على الصائم، وتجنّب الفجوات!'},
+{n:'سباق الإفطار',s:['#c2410c','#1e1b4b'],d:'اركض إلى البيت قبل أذان المغرب!'},
+{n:'طبق الجيران',s:['#1d4ed8','#f59e0b'],d:'معك طبق إفطار 🍲! مرّ على بيوت الجيران الثلاثة 🏠 لتوصله لهم.',ev:['🏠','🍲 وصّلتَ الطبق للجار!']},
+{n:'المسحراتي',s:['#020617','#312e81'],d:'اصحُ الجيران للسحور 🥁 قبل الفجر! المس البيوت النائمة 😴 بسرعة.',tm:150,ev:['😴','🥁 صحّيتَ الجار للسحور!']},
+{n:'العشر الأواخر',s:['#050816','#1c2b6e'],d:'ليلة القدر، والدعاء، وزكاة الفطر… وصلتَ إلى المرحلة الأخيرة!'}];
+
+const C=[[
+{k:'📖 آية',h:'فرض الصيام',t:'﴿يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ﴾',s:'سورة البقرة: 183'},
+{k:'📖 آية',h:'شهر القرآن',t:'﴿شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ﴾',s:'سورة البقرة: 185'},
+{k:'📜 حديث',h:'المغفرة',t:'«مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ»',s:'متفق عليه'},
+{k:'💡 معلومة',h:'الشهر التاسع',t:'رمضان هو الشهر التاسع في التقويم الهجري، ويبدأ بثبوت رؤية الهلال.',s:''},
+{k:'📜 حديث',h:'الصيام جُنّة',t:'«الصِّيَامُ جُنَّةٌ»، أي وقاية وحماية من المعاصي ومن النار.',s:'متفق عليه'},
+{k:'📜 حديث',h:'بركة السحور',t:'«تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً»',s:'متفق عليه'}],[
+{k:'🚫 ممنوع',h:'مفطرات الصيام',t:'من مفسدات الصيام: الأكل والشرب عمدًا، والقيء عمدًا، والجماع (للبالغين).',s:''},
+{k:'📜 حديث',h:'الأكل ناسيًا',t:'«مَنْ نَسِيَ وَهُوَ صَائِمٌ فَأَكَلَ أَوْ شَرِبَ فَلْيُتِمَّ صَوْمَهُ؛ فَإِنَّمَا أَطْعَمَهُ اللَّهُ وَسَقَاهُ»',s:'متفق عليه'},
+{k:'🚫 ممنوع',h:'الكذب والغيبة',t:'«مَنْ لَمْ يَدَعْ قَوْلَ الزُّورِ وَالْعَمَلَ بِهِ فَلْيَسَ لِلَّهِ حَاجَةٌ فِي أَنْ يَدَعَ طَعَامَهُ وَشَرَابَهُ»',s:'رواه البخاري'},
+{k:'📜 حديث',h:'إذا سابّك أحد',t:'«فَإِنْ سَابَّهُ أَحَدٌ أَوْ قَاتَلَهُ فَلْيَقُلْ: إِنِّي صَائِمٌ»',s:'متفق عليه'},
+{k:'📖 آية',h:'وقت الصيام',t:'﴿وَكُلُوا وَاشْرَبُوا حَتَّى يَتَبَيَّنَ لَكُمُ الْخَيْطُ الْأَبْيَضُ مِنَ الْخَيْطِ الْأَسْوَدِ مِنَ الْفَجْرِ ثُمَّ أَتِمُّوا الصِّيَامَ إِلَى اللَّيْلِ﴾',s:'سورة البقرة: 187'},
+{k:'📜 حديث',h:'تعجيل الفطر',t:'«لَا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ»',s:'متفق عليه'}],[
+{k:'📜 حديث',h:'سنة الفطر',t:'«كَانَ رَسُولُ اللَّهِ ﷺ يُفْطِرُ عَلَى رُطَبَاتٍ، فَإِنْ لَمْ تَكُنْ فَتُمَيْرَاتٍ، فَإِنْ لَمْ تَكُنْ حَسَا حَسَواتٍ مِنْ مَاءٍ»',s:'رواه أبو داود'},
+{k:'🤲 دعاء',h:'دعاء الإفطار',t:'«ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ»',s:'رواه أبو داود'},
+{k:'✅ مسموح',h:'ما لا يفسد الصيام',t:'من المسموح للصائم: السواك، والاغتسال، والتبرد بالماء دون ابتلاعه عمدًا.',s:''},
+{k:'📖 آية',h:'المريض والمسافر',t:'﴿فَمَنْ كَانَ مِنْكُمْ مَرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ﴾',s:'سورة البقرة: 184'}],[
+{k:'📜 حديث',h:'وصية الجار',t:'«مَا زَالَ جِبْرِيلُ يُوصِينِي بِالْجَارِ حَتَّى ظَنَنْتُ أَنَّهُ سَيُوَرِّثُهُ»',s:'متفق عليه'},
+{k:'📜 حديث',h:'جود النبي ﷺ',t:'«كَانَ النَّبِيُّ ﷺ أَجْوَدَ النَّاسِ، وَكَانَ أَجْوَدَ مَا يَكُونُ فِي رَمَضَانَ»',s:'متفق عليه'},
+{k:'📜 حديث',h:'تعاهد الجيران',t:'«يَا أَبَا ذَرٍّ، إِذَا طَبَخْتَ مَرَقَةً فَأَكْثِرْ مَاءَهَا، وَتَعَاهَدْ جِيرَانَكَ»',s:'رواه مسلم'},
+{k:'💡 معلومة',h:'تبادل الأطباق',t:'من أجمل عادات رمضان أن نتبادل الأطباق مع الجيران ونفطّر الصائمين.',s:''}],[
+{k:'💡 معلومة',h:'تأخير السحور',t:'يُستحب تأخير السحور إلى قُبيل الفجر، بشرط ألا نخشى طلوعه.',s:''},
+{k:'📜 حديث',h:'فرق بين صيامنا',t:'«فَصْلُ مَا بَيْنَ صِيَامِنَا وَصِيَامِ أَهْلِ الْكِتِابِ أَكْلَةُ السَّحَرِ»',s:'رواه مسلم'},
+{k:'📖 آية',h:'الاستغفار بالأسحار',t:'﴿وَالْمُسْتَغْفِرِينَ بِالْأَسْحَارِ﴾',s:'سورة آل عمران: 17'},
+{k:'💡 معلومة',h:'المسحراتي',t:'من عادات رمضان أن يمشي المسحراتي في الحي بطبله ليوقظ الناس للسحور.',s:''}],[
+{k:'📖 آية',h:'ليلة القدر',t:'﴿إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ * وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ * لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ﴾',s:'سورة القدر: 1-3'},
+{k:'📜 حديث',h:'تحرّي ليلة القدر',t:'«تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الْأَوَاخِرِ مِنْ رَمَضَانَ»',s:'رواه البخاري'},
+{k:'🤲 دعاء',h:'دعاء ليلة القدر',t:'«اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُ الْعَفْوَ فَاعْفُ عَنِّي»',s:'رواه الترمذي'},
+{k:'💡 معلومة',h:'زكاة الفطر',t:'زكاة الفطر طُهرة للصائم وطعمة للمساكين، وتُخرَج قبل صلاة العيد.',s:'أبو داود'},
+{k:'📜 حديث',h:'تفطير الصائم',t:'«مَنْ فَطَّرَ صَائِمًا كَانَ لَهُ مِثْلُ أَجْرِهِ»',s:'رواه الترمذي'},
+{k:'📜 حديث',h:'فرحة الصائم',t:'«لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِنْدَ فِطْرِهِ، وَفَرْحَةٌ عِنْدَ لِقَاءِ رَبِّهِ»',s:'متفق عليه'}]];
+
+const Q=[[
+{q:'﴿كُتِبَ عَلَيْكُمُ الصِّيَامُ﴾ في أي سورة؟',o:['البقرة','الإخلاص','الفاتحة']},
+{q:'متى يبدأ الصيام كل يوم؟',o:['عند طلوع الفجر','عند الظهر','عند الشروق']},
+{q:'ماذا قال النبي ﷺ عن السحور؟',o:['فيه بركة','لا يُشرع','يكون بعد الظهر']}],[
+{q:'أكلتَ ناسيًا وأنت صائم، ماذا تفعل؟',o:['تُكمل صومك','تعيد الصيام كله','تفطر بقية اليوم']},
+{q:'أي هذه لا يليق بالصائم؟',o:['الكذب والغيبة','قراءة القرآن','الدعاء']},
+{q:'إذا سابّك أحد وأنت صائم تقول:',o:['إني صائم','أسبّه كما سبّني','لا أرد وأفطر']}],[
+{q:'بماذا يُستحب أن نفطر؟',o:['رطب أو تمر ثم ماء','حلوى فقط','لا نفطر قبل منتصف الليل']},
+{q:'أي هذه لا يفسد الصيام؟',o:['السواك','الأكل عمدًا','الشرب عمدًا']},
+{q:'المسافر في رمضان له أن:',o:['يفطر ويقضي أيامًا أخر','لا يصوم أبدًا','يفطر ولا يقضي']}],[
+{q:'بماذا أوصى جبريل النبي ﷺ؟',o:['بالجار','بكثرة النوم','بترك الصيام']},
+{q:'متى كان النبي ﷺ أجود ما يكون؟',o:['في رمضان','في الشتاء فقط','لا يتصدق']},
+{q:'ماذا نفعل إذا طبخنا طعامًا؟',o:['نتعاهد جيراننا','نخبئه عنهم','لا نهتم']}],[
+{q:'ما الذي يفصل بين صيامنا وصيام أهل الكتاب؟',o:['أكلة السحر','صلاة الظهر','الزكاة']},
+{q:'متى يُستحب السحور؟',o:['قُبيل الفجر','بعد الظهر','بعد العصر']},
+{q:'الأسحار هي:',o:['آخر الليل قبل الفجر','وقت الظهر','بعد العصر']}],[
+{q:'ليلة القدر خير من:',o:['ألف شهر','مئة شهر','عشرة أشهر']},
+{q:'متى تُخرَج زكاة الفطر؟',o:['قبل صلاة العيد','بعد العيد بشهر','في شهر رجب']},
+{q:'ما دعاء ليلة القدر؟',o:['اللهم إنك عفو تحب العفو فاعف عني','اللهم زدني مالًا','اللهم اجعلني مشهورًا']}]];
+
+// عبارات استفزاز تعليمية مناسبة للأطفال مع رد: اللهم إني صائم بعدّاد تنازلي
+const PP=[
+{n:'المغتاب',c:'#7c3aed',s:'تكلّم عنه وخلّنا نضحك عليه!',r:'اللهم إني صائم',a:'«فَإِنْ سَابَّهُ أَحَدٌ أَوْ قَاتَلَهُ فَلْيَقُلْ: إِنِّي صَائِمٌ» — متفق عليه'},
+{n:'المستفز',c:'#dc2626',s:'عصّب وارفع صوتك ولا تسكت!',r:'اللهم إني صائم',a:'«فَإِنْ سَابَّهُ أَحَدٌ أَوْ قَاتَلَهُ فَلْيَقُلْ: إِنِّي صَائِمٌ» — متفق عليه'},
+{n:'الكذّاب',c:'#ea580c',s:'قل إنك صمت وأنت ما صمت!',r:'اللهم إني صائم',a:'«مَنْ لَمْ يَدَعْ قَوْلَ الزُّورِ وَالْعَمَلَ بِهِ فَلَيْسَ لِلَّهِ حَاجَةٌ فِي أَنْ يَدَعَ طَعَامَهُ وَشَرَابَهُ» — البخاري'},
+{n:'المشاغب',c:'#0d9488',s:'ردّ عليه وخلّها هواش اليوم!',r:'اللهم إني صائم',a:'«الصِّيَامُ جُنَّةٌ» — احفظ صيامك بهدوئك وأخلاقك'}];
+
+const GC=[['#c8903f','#8a5a24'],['#9ca3af','#4b5563'],['#d97706','#7c2d12'],['#22c55e','#14532d'],['#64748b','#1e293b'],['#c084fc','#581c87']];
+
+// قائمة المهام الـ 13 كاملة بأسماء واضحة
+const ST=[
+  {p:0,n:'سوق رمضان (منصات)'},
+  {g:'snake',n:'ثعبان التمر 🐍'},
+  {p:1,n:'حيّ المحظورات (منصات)'},
+  {g:'crash',n:'الركض نحو الإفطار 🏃'},
+  {p:2,n:'سباق الإفطار (منصات)'},
+  {g:'lant',n:'الفانوس الطائر 🏮'},
+  {p:3,n:'طبق الجيران (منصات)'},
+  {g:'maze',n:'متاهة الجيران 🍲'},
+  {p:4,n:'المسحراتي (منصات)'},
+  {g:'drum',n:'طبل المسحراتي 🥁'},
+  {p:5,n:'العشر الأواخر (منصات)'},
+  {g:'mem',n:'ورق الذاكرة 🃏'},
+  {g:'boss',n:'زعيم الغفلة 👾'}
+];
+
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const rnd=n=>Math.random()*n|0;
+let S={stars:0,lives:3,ok:0,seen:new Set()},m,len,en,p,cam,fx,lv=0,paused=true,frame=0,HS=[],CP=[],cpx=0,tl=0,sv=null,si=0,G=null,fl=0,ta=null,modAuth=false;
+const MOD_CREDS={user:'ENG:AMIR',pass:'Amir2016@@'};
+const K={l:0,r:0,j:0,jb:0};
+window.CM={cnt:0,entriesCount:0,cloudSynced:false,list:[]};
+const CM=window.CM;
+
+function formatLiveTime(){
+  return new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+function getWallStatsHtml(){
+  const entries=Number(CM.entriesCount)||0;
+  const players=Number(CM.cnt)||0;
+  const posts=Array.isArray(CM.list)?CM.list.length:0;
+  return `<div class="stats-grid">
+    <div class="stat-box"><small>🚪 عدد الذين دخلوا</small><b id="stEntries">${entries}</b></div>
+    <div class="stat-box"><small>👥 عدد اللاعبين</small><b id="stPlayers">${players}</b></div>
+    <div class="stat-box"><small>💬 عدد المشاركات</small><b id="stPosts">${posts}</b></div>
+    <div class="stat-box"><small>🕒 الوقت الفعلي</small><b id="stClock">${formatLiveTime()}</b></div>
+  </div>`;
+}
+
+function refreshWallStats(){
+  const eEl=$('stEntries'),pEl=$('stPlayers'),mEl=$('stPosts'),cEl=$('stClock');
+  if(eEl)eEl.textContent=String(Number(CM.entriesCount)||0);
+  if(pEl)pEl.textContent=String(Number(CM.cnt)||0);
+  if(mEl)mEl.textContent=String(Array.isArray(CM.list)?CM.list.length:0);
+  if(cEl)cEl.textContent=formatLiveTime();
+}
+window.refreshWallStats=refreshWallStats;
+setInterval(refreshWallStats,1000);
+
+function renderCommentsList(){
+  refreshWallStats();
+  const box=$('wallList');
+  if(!box)return;
+  if(!CM.list.length){
+    box.innerHTML='<p><small>لا توجد مشاركات في فايرستور حالياً.</small></p>';
+    return;
+  }
+  box.innerHTML=CM.list.map((c,idx)=>`<div class="cmt"><div class="cmt-head"><small style="margin:0">👦 ${c.n} • ⭐ ${c.st} • ${c.dt}</small>${modAuth?`<button class="del-btn" onclick="deleteComment(${idx})">حذف 🗑️</button>`:''}</div><div>${c.t}</div></div>`).join('');
+}
+window.renderCommentsList=renderCommentsList;
+
+async function deleteComment(idx){
+  if(!modAuth){toast('🔒 سجّل الدخول أولاً للتحكم بالمشاركات');return}
+  const target=CM.list[idx];
+  if(!target)return;
+  CM.list.splice(idx,1);
+  if(target.id&&window.cloudDeleteComment)await window.cloudDeleteComment(target.id);
+  snd(300,.12,'sawtooth');
+  toast('🗑️ تم حذف المشاركة');
+  renderCommentsList();
+}
+
+function loginModerator(){
+  const u=($('mUser')?.value||'').trim();
+  const pw=($('mPass')?.value||'').trim();
+  if(u===MOD_CREDS.user&&pw===MOD_CREDS.pass){
+    modAuth=true;
+    snd(880,.15,'triangle');
+    toast('✅ تم تسجيل دخول المشرف بنجاح');
+    openWall();
+  }else{
+    snd(160,.2,'sawtooth');
+    toast('❌ اسم المستخدم أو كلمة المرور غير صحيحة');
+  }
+}
+
+function logoutModerator(){
+  modAuth=false;
+  toast('تم تسجيل الخروج من وضع التحكم');
+  openWall();
+}
+
+function openModerationPanel(){
+  openWall();
+}
+
+async function addComment(endMode){
+  const nm=($('cn')?.value||'').trim()||'طالب بطل';
+  const tx2=($('ct')?.value||'').trim();
+  if(!tx2){toast('✍️ اكتب تعليقك أو اقتراحك أولاً');return}
+  const entry={id:'loc-'+Date.now(),n:nm,t:tx2,st:S.stars,dt:new Date().toLocaleDateString('ar-SA')+' • '+formatLiveTime()};
+  CM.list.unshift(entry);
+  if(window.cloudAddComment){
+    const cloudId=await window.cloudAddComment(entry);
+    if(cloudId)entry.id=cloudId;
+  }
+  snd(880,.15,'triangle');
+  toast('✅ تم حفظ مشاركتك سحابياً في فايرستور!');
+  if(endMode)nxt(1);else openWall();
+}
+
+function openWall(){
+  paused=true;
+  hideTaunt();
+  const authSection=modAuth
+    ? `<div class="admin-bar">✅ مسجل الدخول باسم <b>${MOD_CREDS.user}</b> — صلاحية الحذف والإدارة مفعّلة على نفس الصفحة. <button class="del-btn" style="background:#334155;margin-right:8px" onclick="logoutModerator()">خروج 🔒</button></div>`
+    : `<div class="admin-bar">
+        <div style="font-weight:700;margin-bottom:6px;">🔐 تسجيل دخول التحكم على صفحة المشاركات (مربوط بفايرستور)</div>
+        <input id="mUser" class="inp" maxlength="40" placeholder="اسم المستخدم">
+        <input id="mPass" type="password" class="inp" maxlength="40" placeholder="كلمة المرور">
+        <button class="b" style="background:linear-gradient(135deg,#5eead4,#14b8a6)" onclick="loginModerator()">تسجيل الدخول للتحكم 🔓</button>
+      </div>`;
+
+  ov(`<h3>💬 صفحة المشاركات والعداد السحابي (Firestore)</h3>
+  ${getWallStatsHtml()}
+  ${authSection}
+  <input id="cn" class="inp" maxlength="30" placeholder="اسم الطالب / المتابع (اختياري)">
+  <textarea id="ct" class="inp" rows="2" maxlength="180" placeholder="اكتب تعليقك أو ملاحظتك أو اقتراحك هنا..."></textarea>
+  <button class="b" onclick="addComment(0)">نشر المشاركة في فايرستور ✍️</button>
+  <div id="wallList" style="max-height:28dvh;overflow:auto;margin-top:8px"></div>
+  <button class="b" style="background:#334155;color:#fff" onclick="cl()">متابعة اللعب ▶</button>`);
+  renderCommentsList();
+}
+
+function triggerTaunt(e){
+  if(ta||!e||!e.a||paused||G)return;
+  ta={e,rem:210}; // 3.5 ثانية للرد: اللهم إني صائم
+  const b=$('rb');
+  if(b){
+    b.style.display='flex';
+    $('rt').textContent='3.5s';
+  }
+  snd(540,.09,'triangle');
+}
+
+function replyFast(){
+  if(!ta)return;
+  const cur=ta.e;
+  cur.a=0;
+  hideTaunt();
+  S.stars+=3;
+  upd();
+  snd(880,.14,'triangle');
+  toast('🤲 أحسنت يا بطل! قلتَ: «اللهم إني صائم» +3 ⭐\n'+PP[cur.t].a,4200);
+}
+
+function save(){
+  if(window.cloudSaveProgress){
+    window.cloudSaveProgress({si,lv,st:S.stars,ok:S.ok,s:[...S.seen]});
+  }
+}
+
+window.applyCloudProgress=function(d){
+  sv=d;
+  S.stars=d.st||0;
+  S.ok=d.ok||0;
+  S.seen=new Set(d.s||[]);
+  si=Math.max(0,Math.min(ST.length-1,d.si||0));
+  upd();
+  toast('☁️ تم استرجاع تقدمك السحابي (المرحلة '+(si+1)+')');
+};
+
+function resume(){
+  if(!sv)return;
+  S.stars=sv.st||0;
+  S.ok=sv.ok||0;
+  S.seen=new Set(sv.s||[]);
+  S.lives=3;
+  si=Math.max(0,Math.min(ST.length-1,sv.si||0));
+  go2();
+}
+
+// بناء المرحلة مع تصغير حجم وارتفاع الأعمدة لتجنب الاصطدام عند القفز
+function build(n){
+  const R=rng(n*91+7);
+  len=165+n*22;
+  m=[];
+  for(let r=0;r<12;r++)m.push(Array(len).fill('.'));
+  const g=[];
+  let ok=10;
+  for(let c=0;c<len;c++){
+    if(c>ok&&c<len-14&&R()<.06){
+      const w=2+(R()*(n?2:1)|0);
+      for(let k=0;k<w;k++){g[c+k]=1;if(k)m[7][c+k]='o'}
+      c+=w-1;
+      ok=c+8;
+      continue;
+    }
+  }
+  for(let c=0;c<len;c++)if(!g[c]){m[10][c]='#';m[11][c]='#';if(R()<.12&&c>6&&c<len-8)m[9][c]='o'}
+  // أعمدة صغيرة ومنخفضة الارتفاع (صف 9 فقط) لتفادي ضرب الأعمدة عند القفز
+  for(let c=12;c<len-14;c+=11+(R()*4|0)){
+    if(!g[c]&&m[9][c]=='.')m[9][c]='B';
+  }
+  let ci=0,mm=0;
+  for(let c=15;c<len-16;c+=10+(R()*4|0)){
+    const w=3+(R()*2|0);
+    for(let k=0;k<w;k++){m[7][c+k]='B';m[5][c+k]='o'}
+    if(ci<C[n].length)m[7][c+1]=''+ci++;
+    if(!mm&&c>22){m[7][c+w-1]='M';mm=1}
+  }
+  en=[];
+  for(let c=18;c<len-14;c+=7+(R()*5|0))if(!g[c-1]&&!g[c]&&!g[c+1]&&!g[c+2])en.push({x:c*T+4,y:10*T-32,vx:-(.4+.1*n),w:24,h:32,t:R()*4|0,a:1,sp:0});
+  fx=(len-6)*T;
+  const gc=c=>{while(m[10][c]!='#'||m[10][c+1]!='#')c++;return c*T};
+  HS=[];
+  if(LV[n].ev)for(let i=1;i<4;i++)HS.push({x:gc(f(len*i/4)),d:0});
+  CP=[1,2].map(i=>gc(f(len*i/3)));
+}
+
+function load(n,keep){
+  G=null;
+  hideTaunt();
+  if(!keep)cpx=0;
+  lv=n;
+  build(n);
+  tl=(LV[n].tm||0)*60;
+  HS.forEach(h=>h.d=h.x<cpx?1:0);
+  en=en.filter(e=>e.x>cpx+200);
+  p={x:cpx||64,y:8*T,vx:0,vy:0,w:22,h:30,on:0,inv:0,f:1,big:0,co:0,jt:0};
+  cam=Math.max(0,p.x-240);
+  upd();
+}
+
+const sol=(c,r)=>r>=0&&r<12&&(c<0||c>=len||/[#BMU0-5]/.test(m[r][c]));
+
+function upd(){
+  $('hv').textContent='🌙 مرحلة '+(si+1)+'/'+ST.length+(tl?'  ⏱️ '+f(tl/60):'')+(HS.length?'  🏠 '+HS.filter(h=>h.d).length+'/3':'');
+  $('hs').textContent='⭐ '+S.stars;
+  $('hl').textContent='❤️ '+S.lives;
+  $('hc').textContent='🃏 '+S.seen.size+'/'+C.flat().length;
+  $('hp').textContent='👥 '+CM.cnt+' لاعب';
+}
+window.upd=upd;
+
+let toastTimer;
+function toast(s,ms=1800){
+  const t=$('t');
+  t.textContent=s;
+  t.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.style.display='none',ms);
+}
+
+function ov(h){
+  hideTaunt();
+  $('ov').innerHTML='<div class="box">'+h+'</div>';
+  $('ov').style.display='flex';
+}
+
+function cl(){
+  $('ov').style.display='none';
+  paused=false;
+}
+
+function intro(s){
+  const L=LV[lv];
+  ov(`<h2>${si?'':'👦 أهلًا بك! أنا أمير المزيني<br>'}المرحلة ${si+1}: ${L.n}</h2>${si?'':'<p>أهلاً بالمتابعين واللاعبين! أنا زميلكم أمير المزيني، واليوم عندي لعبة وتحديات لرمضان، وراح أعطيكم رحلة لمعرفة رمضان. وإذا تكلّم عليك أحد، ردّ بسرعة: <b>«اللهم إني صائم»</b> قبل انتهاء العدّاد!</p>'}<p>${L.d}</p>${L.tm?'<p>⏱️ عندك '+L.tm+' ثانية!</p>':''}<p><small>🚩 أعلام الحفظ تحفظ تقدمك. ⬅️ ➡️ للحركة، المسافة أو ⬆️ للقفز، و <b>R</b> للرد «اللهم إني صائم»</small></p><button class="b" onclick="cl()">ابدأ المغامرة 🚀</button>${s&&s.si>0?`<button class="b" onclick="resume()">▶ متابعة من المرحلة ${s.si+1}</button>`:''}`);
+}
+
+function card(i){
+  paused=true;
+  hideTaunt();
+  const c=C[lv][i],k=lv+'-'+i;
+  if(!S.seen.has(k)){S.seen.add(k);S.stars+=5}
+  save();
+  upd();
+  snd(660,.15);
+  snd(990,.25,'triangle');
+  ov(`<small>${c.k} — +5 ⭐</small><h2>${c.h}</h2><p class="q">${c.t}</p><small>${c.s}</small><button class="b" onclick="cl()">متابعة ▶</button>`);
+}
+
+function hit(c,r){
+  const ch=m[r][c];
+  if(/[0-5]/.test(ch)){m[r][c]='U';card(+ch)}
+  else if(ch=='M'){
+    m[r][c]='U';
+    snd(700,.2);
+    if(!p.big){p.big=1;p.h=40;p.y-=10}
+    S.stars+=3;
+    save();
+    upd();
+    toast('🌴 تمرة! صرتَ أقوى');
+  }else snd(120,.08);
+}
+
+function die(){
+  hideTaunt();
+  snd(150,.5,'sawtooth');
+  S.lives--;
+  upd();
+  if(S.lives<=0){
+    paused=true;
+    ov('<h2>انتهت المحاولات 😢</h2><p>لا بأس، كل بطل يحاول من جديد!</p><button class="b" onclick="S.lives=3;load(lv,1);cl()">العب المرحلة مجددًا</button>');
+  }else load(lv,1);
+}
+
+function up(){
+  if(G){G.u();return}
+  if(ta){
+    ta.rem--;
+    const b=$('rb');
+    if(b){b.style.display='flex';$('rt').textContent=(Math.max(0,ta.rem)/60).toFixed(1)+'s'}
+    if(ta.rem<=0){
+      hideTaunt();
+      toast('⏳ انتهى وقت الرد ولم تقل: اللهم إني صائم!',2400);
+      die();
+      return;
+    }
+  }
+  const tx=(K.r-K.l)*2.7;
+  p.vx+=(tx-p.vx)*.18;
+  if(tx)p.f=tx>0?1:-1;
+  // قفز مضبوط ومريح بدون قفز مزدوج يضرب الأعمدة أو الأسقف
+  if(p.on)p.co=6;else if(p.co>0)p.co--;
+  if(K.jb>0)K.jb--;
+  if(K.jb>0&&p.co>0){p.vy=-11.2;K.jb=0;p.co=0;p.jt=5;snd(520,.12)}
+  if(p.jt>0)p.jt--;
+  if(!K.j&&p.vy<-5.0&&p.jt<=0)p.vy=-5.0;
+  p.vy=Math.min(p.vy+.6,12);
+
+  p.x+=p.vx;
+  if(p.x<0)p.x=0;
+  hx:for(let c=f(p.x/T);c<=f((p.x+p.w-1)/T);c++)for(let r=f(p.y/T);r<=f((p.y+p.h-1)/T);r++)if(sol(c,r)){p.x=p.vx>0?c*T-p.w:(c+1)*T;p.vx=0;break hx}
+
+  p.y+=p.vy;
+  p.on=0;
+  hy:for(let c=f(p.x/T);c<=f((p.x+p.w-1)/T);c++)for(let r=f(p.y/T);r<=f((p.y+p.h-1)/T);r++)if(sol(c,r)){
+    if(p.vy>0){p.y=r*T-p.h;p.on=1}
+    else{p.y=(r+1)*T;hit(c,r)}
+    p.vy=0;
+    break hy;
+  }
+
+  if(p.inv>0)p.inv--;
+  for(const dy of[.3,.7]){
+    const c=f((p.x+11)/T),r=f((p.y+p.h*dy)/T);
+    if(m[r]&&m[r][c]=='o'){m[r][c]='.';S.stars++;snd(1200,.08,'triangle');upd()}
+  }
+
+  for(const e of en){
+    if(!e.a)continue;
+    e.x+=e.vx;
+    const a=f((e.x+(e.vx>0?e.w:0))/T),r=f((e.y+e.h-1)/T);
+    if(sol(a,r)||!sol(a,r+1))e.vx*=-1;
+    // إذا مر أمير من عنده أو بدأ يتكلم عليه يبدأ العد التنازلي للرد: اللهم إني صائم
+    if(!ta&&Math.abs(e.x-p.x)<125&&Math.abs(e.y-p.y)<56){
+      if(!e.sp){e.sp=1;toast('💬 '+PP[e.t].n+' يقول: «'+PP[e.t].s+'» — ردّ: اللهم إني صائم!',2400)}
+      triggerTaunt(e);
+    }
+    if(p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y){
+      if(p.vy>0&&p.y+p.h-e.y<18){
+        e.a=0;
+        if(ta&&ta.e===e)hideTaunt();
+        p.vy=-7;
+        S.stars+=2;
+        upd();
+        snd(300,.12);
+        toast('🤲 ردّ أمير: «'+PP[e.t].r+'»\n'+PP[e.t].a,4800);
+      }else if(!p.inv){
+        if(p.big){p.big=0;p.h=30;p.y+=10;p.inv=90;snd(200,.3,'sawtooth')}
+        else{die();return}
+      }
+    }
+  }
+
+  if(tl>0){tl--;if(tl%60==0)upd();if(tl==0){toast('⏰ فاتك الوقت!');die();return}}
+  for(const h of HS)if(!h.d&&Math.abs(p.x+11-h.x-24)<40){h.d=1;S.stars+=5;upd();snd(500,.1);snd(800,.2,'triangle');toast(LV[lv].ev[1])}
+  for(const c of CP)if(c>cpx&&p.x>c){cpx=c;save();toast('🚩 تم حفظ تقدمك');snd(1000,.2,'triangle')}
+  if(p.y>H+40){die();return}
+  if(p.x+p.w>fx){
+    if(HS.some(h=>!h.d)){p.x=fx-p.w-4;p.vx=0;if(frame%90==0)toast('🏠 لسّا في جيران! ارجع لهم')}
+    else{paused=true;snd(880,.3);qz(0)}
+  }
+  cam=Math.max(0,Math.min(len*T-W,p.x-240));
+}
+
+function qz(i){
+  const L=Q[lv];
+  if(i>=L.length)return nxt();
+  const q=L[i],o=q.o.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
+  ov(`<h3>🚪 بوابة الإفطار ${i+1}/3</h3><p class="q">${q.q}</p>${o.map(([t,j])=>`<button class="b" onclick="an(this,${j==0},${i})">${t}</button>`).join('')}<p id="fb"></p>`);
+}
+
+function an(b,ok,i){
+  if(ok){snd(880,.2);S.stars+=5;S.ok++;save();upd();b.style.background='#22c55e';setTimeout(()=>qz(i+1),600)}
+  else{snd(150,.3,'sawtooth');b.style.background='#ff595e';b.disabled=true;$('fb').textContent='جرّب إجابة أخرى 💪'}
+}
+
+function go2(){
+  const s=ST[si];
+  fl=0;
+  hideTaunt();
+  if(s.g){
+    G=MG[s.g]();
+    G.init();
+    HS=[];
+    tl=0;
+    upd();
+    paused=true;
+    ov(`<h2>${si+1}: ${s.n}</h2><p>${G.i}</p><button class="b" onclick="cl()">ابدأ 🚀</button>`);
+  }else{
+    load(s.p);
+    intro(sv);
+  }
+  save();
+}
+
+function pickMission(idx){
+  si=Math.max(0,Math.min(ST.length-1,idx));
+  save();
+  go2();
+}
+
+function openMissions(){
+  paused=true;
+  hideTaunt();
+  const list=ST.map((s,idx)=>`<button class="b" style="text-align:right;margin:6px 0;${idx===si?'background:linear-gradient(135deg,#5eead4,#14b8a6);':''}" onclick="pickMission(${idx})">${idx+1}. ${s.n} ${idx===si?'(الحالية)':''}</button>`).join('');
+  ov(`<h3>📋 اختيار المهمة (${ST.length} مهمة)</h3><p><small>اختر أي مهمة تود لعبها مباشرة أو تابع تقدمك التلقائي:</small></p><div style="max-height:52dvh;overflow:auto;padding-left:4px">${list}</div><button class="b" style="background:#334155;color:#fff" onclick="cl()">إغلاق ▶</button>`);
+}
+
+function hideTaunt(){
+  ta=null;
+  const b=$('rb');
+  if(b)b.style.display='none';
+}
+
+function nxt(stay){
+  if(!stay&&si<ST.length-1){
+    si++;
+    save();
+    go2();
+  }else{
+    G=null;
+    hideTaunt();
+    paused=true;
+    save();
+    const rows=CM.list.slice(0,5).map(c=>`<div class="cmt"><small>👦 ${c.n} • ⭐ ${c.st} • ${c.dt}</small>${c.t}</div>`).join('');
+    ov(`<h2>🏆 شهادة رفيق أمير في ضيافة رمضان</h2>
+    <p class="q">أحسنتَ يا بطل! أتممتَ جميع المهام الـ 13 في الرحلة الرمضانية مع أمير المزيني.</p>
+    <p>👥 عدد اللاعبين: <b>${CM.cnt}</b> | ⭐ النجوم: <b>${S.stars}</b><br>🃏 البطاقات: <b>${S.seen.size} من ${C.flat().length}</b> | ✅ إجابات صحيحة: <b>${S.ok} من ${Q.flat().length}</b></p>
+  <h3>💬 شارك تعليقك ومقترحاتك في نهاية الرحلة:</h3>
+  <input id="cn" class="inp" maxlength="30" placeholder="اكتب اسمك يا بطل">
+  <textarea id="ct" class="inp" rows="2" maxlength="180" placeholder="اكتب ملاحظتك أو اقتراحك لعامر المزيني..."></textarea>
+  <button class="b" onclick="addComment(1)">إرسال المشاركة وحفظها سحابياً ✍️</button>
+  <button class="b" style="background:linear-gradient(135deg,#5eead4,#14b8a6)" onclick="openModerationPanel()">🔐 التحكم بالتعليقات والمشاركات</button>
+  <div id="wallList" style="max-height:26dvh;overflow:auto;margin:8px 0"></div>
+  <button class="b" style="background:#334155;color:#fff" onclick="S={stars:0,lives:3,ok:0,seen:new Set()};si=0;save();load(0);intro()">لعب رحلة جديدة 🔄</button>`);
+  renderCommentsList();
+  }
+}
+
+const tx=(t,X,Y,s=14,c='#fff',a='center',w)=>{x.font='bold '+s+'px Tahoma';x.fillStyle=c;x.textAlign=a;x.fillText(t,X,Y,w)};
+const bg=(a,b)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)};
+function fin(){
+  G=null;
+  paused=true;
+  save();
+  S.stars+=10;
+  upd();
+  snd(880,.3);
+  const allC=C.flat();
+  const c=allC[rnd(allC.length)];
+  ov(`<h2>🎉 أحسنت يا بطل! +10 ⭐</h2><small>💡 هل تعلم؟ — ${c.h}</small><p class="q">${c.t}</p><button class="b" onclick="nxt()">التالي ▶</button>`);
+}
+function fail(m){paused=true;fl++;snd(150,.4,'sawtooth');ov(`<h2>${m||'حاول مرة ثانية 💪'}</h2><button class="b" onclick="G.init();cl()">إعادة المحاولة 🔄</button>${fl>1?'<button class="b" onclick="nxt()">تخطّي ⏭</button>':''}`)}
+
+function dr(){
+  if(G){G.d();return}
+  const L=LV[lv],gr=x.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,L.s[0]);gr.addColorStop(1,L.s[1]);
+  x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';
+  for(let i=0;i<40;i++){x.globalAlpha=.4+.4*Math.sin(frame*.03+i);x.fillRect((i*97-cam*.05+W*9)%W,(i*53)%200,2,2)}
+  x.globalAlpha=1;
+  x.fillStyle='#ffe9a8';x.beginPath();x.arc(560,60,26,0,7);x.fill();
+  x.fillStyle=gr;x.beginPath();x.arc(572,52,24,0,7);x.fill();
+  x.fillStyle='rgba(8,14,40,.65)';
+  for(let i=0;i<5;i++){
+    const bx=((i*230-cam*.4)%1150+1150)%1150-120,t=lv%3;
+    if(t==0){x.fillRect(bx,250,70,70);x.beginPath();x.arc(bx+35,250,30,Math.PI,0);x.fill();x.fillRect(bx+80,190,12,130);x.beginPath();x.moveTo(bx+78,190);x.lineTo(bx+86,170);x.lineTo(bx+94,190);x.fill()}
+    else if(t==1){x.fillRect(bx,262,64,58);x.fillRect(bx+70,282,44,38);x.fillStyle='#fde68a';x.fillRect(bx+10,276,10,14);x.fillRect(bx+40,276,10,14);x.fillStyle='rgba(8,14,40,.65)'}
+    else{x.fillRect(bx+30,236,6,84);x.fillRect(bx+90,252,6,68);x.beginPath();x.arc(bx+33,236,28,Math.PI,0);x.arc(bx+93,252,24,Math.PI,0);x.fill()}
+  }
+  for(let i=0;i<9;i++){
+    const lx=((i*140-cam*.8)%1260+1260)%1260-60,sw=Math.sin(frame*.04+i)*4;
+    x.strokeStyle='#ffd166';x.beginPath();x.moveTo(lx,0);x.lineTo(lx+sw,30);x.stroke();
+    x.fillStyle='#ff9f1c';x.fillRect(lx+sw-6,30,12,16);x.fillStyle='#ffe08a';x.fillRect(lx+sw-3,34,6,8);
+  }
+  const c0=f(cam/T);
+  for(let c=c0;c<=c0+21&&c<len;c++)for(let r=0;r<12;r++){
+    const ch=m[r][c],X=c*T-cam,Y=r*T;
+    if(ch=='#'){x.fillStyle=m[r-1]&&m[r-1][c]=='#'?GC[lv][1]:GC[lv][0];x.fillRect(X,Y,T,T);x.strokeStyle='#5c3a14';x.strokeRect(X+.5,Y+.5,T-1,T-1)}
+    else if(ch=='B'){x.fillStyle='#d2691e';x.fillRect(X,Y,T,T);x.strokeStyle='#7a3a10';x.strokeRect(X+.5,Y+.5,T-1,T-1);x.beginPath();x.moveTo(X,Y+16);x.lineTo(X+T,Y+16);x.stroke()}
+    else if(/[0-5M]/.test(ch)){x.fillStyle='#ffc233';x.fillRect(X,Y,T,T);x.strokeStyle='#9a6a00';x.lineWidth=2;x.strokeRect(X+1,Y+1,T-2,T-2);x.lineWidth=1;x.fillStyle='#7a4a00';x.font='bold 22px Tahoma';x.textAlign='center';x.fillText(ch=='M'?'🌴':'؟',X+16,Y+24)}
+    else if(ch=='U'){x.fillStyle='#6b4a2a';x.fillRect(X,Y,T,T);x.strokeStyle='#3a2810';x.strokeRect(X+.5,Y+.5,T-1,T-1)}
+    else if(ch=='o'){x.font='18px serif';x.textAlign='center';x.fillText('⭐',X+16,Y+22+Math.sin(frame*.1+c)*3)}
+  }
+  const pX=fx-cam;
+  x.fillStyle='#ddd';x.fillRect(pX,150,5,170);
+  x.fillStyle='#16a34a';x.beginPath();x.moveTo(pX+5,155);x.lineTo(pX+50,175);x.lineTo(pX+5,195);x.fill();
+  x.font='18px serif';x.fillText('🌙',pX+24,182);x.fillText('🚪',pX+45,310);
+
+  for(const h of HS){
+    const X=h.x-cam+24,sl=LV[lv].ev[0]=='😴';
+    x.font='34px serif';x.textAlign='center';x.fillText('🏠',X,318);
+    x.font='20px serif';x.fillText(h.d?'✅':(sl?'😴':'🍲'),X,280);
+  }
+  for(const c of CP){
+    x.fillStyle='#ddd';x.fillRect(c-cam+10,260,3,60);
+    x.fillStyle=c<=cpx?'#22c55e':'#f59e0b';x.fillRect(c-cam+13,262,22,14);
+  }
+  for(const e of en){
+    if(!e.a)continue;
+    const X=e.x-cam,P=PP[e.t],ph=(frame>>3)&1;
+    x.fillStyle=P.c;x.fillRect(X+3,e.y+14,18,15);
+    x.fillStyle='#e0ac69';x.beginPath();x.arc(X+12,e.y+9,8,0,7);x.fill();
+    x.fillStyle=['#475569','#111827','#f8fafc','#92400e'][e.t];
+    if(e.t==1){x.beginPath();x.arc(X+12,e.y+7,8,Math.PI,0);x.fill()}else x.fillRect(X+3,e.y,18,e.t==0?5:6);
+    x.fillStyle='#000';x.fillRect(X+8,e.y+8,2,2);x.fillRect(X+14,e.y+8,2,2);x.fillRect(X+7,e.y+5,4,1.5);x.fillRect(X+13,e.y+5,4,1.5);
+    x.fillStyle='#222';x.fillRect(X+5+ph*2,e.y+29,5,3);x.fillRect(X+14-ph*2,e.y+29,5,3);
+    if(Math.abs(e.x-p.x)<260){
+      const w=Math.min(220,P.s.length*6+18),bx=X+12-w/2,by=e.y-28;
+      x.fillStyle='#fff';x.beginPath();x.roundRect(bx,by,w,22,8);x.fill();
+      x.beginPath();x.moveTo(X+8,by+22);x.lineTo(X+12,by+28);x.lineTo(X+16,by+22);x.fill();
+      tx(P.s,X+12,by+15,12,'#7f1d1d','center',w-10);
+    }
+  }
+  if(p.inv%6<4||!p.inv){
+    const X=p.x-cam,Y=p.y,h=p.h;
+    x.fillStyle='#fff';x.fillRect(X,Y+h*.38,22,h*.45);
+    x.fillStyle='#f1c27d';x.fillRect(X+4,Y+h*.18,14,h*.2);
+    x.fillStyle='#fff';x.fillRect(X,Y,22,h*.2);
+    x.fillStyle='#d62828';x.fillRect(X,Y+h*.13,22,3);
+    x.fillStyle='#111';x.fillRect(X+(p.f>0?13:6),Y+h*.25,3,3);
+    const s=p.on&&Math.abs(p.vx)>.5?Math.sin(frame*.4)*3:0;
+    x.fillStyle='#5a3a1a';x.fillRect(X+3+s,Y+h*.83,7,h*.17);x.fillRect(X+12-s,Y+h*.83,7,h*.17);
+  }
+}
+
+const MG={};
+function rq(k=3){
+  const allQ=Q.flat();
+  const q=allQ[rnd(allQ.length)],o=q.o.slice(0,k).map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
+  return{q:q.q,o:o.map(a=>a[0]),c:o.findIndex(a=>a[1]==0)};
+}
+
+// 1. لعبة الثعبان بسرعة هادئة وألوان واضحة
+MG.snake=()=>({
+  i:'🐍 وجّه الثعبان بالأسهم أو بالسحب ليأكل رقم الإجابة الصحيحة. 5 إجابات صحيحة للفوز، والجدار أو الذيل أو الإجابة الخاطئة تُنهي المحاولة.',
+  init(){this.s=[[5,4],[4,4],[3,4]];this.v=[1,0];this.nv=[1,0];this.n=0;this.f=0;this.ask()},
+  ask(){this.r=rq();const u=[];this.it=[0,1,2].map(j=>{let c;do c=[rnd(20),rnd(9)];while(this.s.some(s=>s+''==c+'')||u.some(s=>s+''==c+''));u.push(c);return{p:c,j}})},
+  k(d){const v={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[d];if(v&&(v[0]+this.v[0]||v[1]+this.v[1]))this.nv=v},
+  u(){
+    if(++this.f%20)return;
+    this.v=this.nv;
+    const h=this.s[0],n=[h[0]+this.v[0],h[1]+this.v[1]];
+    if(n[0]<0||n[0]>19||n[1]<0||n[1]>8||this.s.some(s=>s+''==n+''))return fail('اصطدم الثعبان! 🐍');
+    this.s.unshift(n);
+    const it=this.it.find(i=>i.p+''==n+'');
+    if(it){
+      if(it.j==this.r.c){snd(900,.12,'triangle');S.stars++;upd();if(++this.n>=5)return fin();this.ask()}
+      else return fail('إجابة خاطئة ❌');
+    }else this.s.pop();
+  },
+  d(){
+    bg('#082f49','#0f172a');
+    for(let r=0;r<9;r++)for(let c=0;c<20;c++){
+      x.strokeStyle='rgba(125,211,252,.14)';
+      x.strokeRect(c*32,96+r*32,32,32);
+    }
+    const r=this.r;
+    tx(r.q,320,22,16,'#fde047');
+    r.o.forEach((o,j)=>tx(['①','②','③'][j]+' '+o,632,42+j*18,13,'#e0f2fe','right'));
+    tx('✅ '+this.n+'/5',50,22,14,'#4ade80');
+    this.s.forEach((s,i)=>{
+      x.fillStyle=i==0?'#fde047':'#34d399';
+      x.beginPath();x.roundRect(s[0]*32+2,98+s[1]*32,28,28,9);x.fill();
+    });
+    this.it.forEach(i=>{
+      x.fillStyle='#38bdf8';
+      x.beginPath();x.arc(i.p[0]*32+16,112+i.p[1]*32,14,0,7);x.fill();
+      tx(''+(i.j+1),i.p[0]*32+16,118+i.p[1]*32,16,'#082f49');
+    });
+  }
+});
+
+// 2. الركض نحو الإفطار
+MG.crash=()=>({
+  i:'🏃 اركض نحو البيت! ← → لتغيير المسار، ↑ للقفز فوق الحجارة، ↓ للانزلاق تحت العوارض الحمراء، واجمع التمر 🌴. اصمد 25 ثانية.',
+  init(){this.l=1;this.ob=[];this.t=0;this.hp=3;this.jy=0;this.jv=0;this.sl=0;this.c=0;this.done=0},
+  k(d){if(this.done)return;if(d=='l'&&this.l>0)this.l--;if(d=='r'&&this.l<2)this.l++;if(d=='u'&&!this.jy){this.jv=9;this.jy=.1;snd(520,.1)}if(d=='d')this.sl=25},
+  u(){
+    if(this.done)return;
+    this.t++;
+    const goalT=1500;
+    if(this.t>=goalT){this.done=1;fin();return}
+    if(this.t%55==0)this.ob.push({z:0,l:rnd(3),k:rnd(3)});
+    if(this.jy>0){this.jy+=this.jv;this.jv-=.6;if(this.jy<=0)this.jy=0}
+    if(this.sl>0)this.sl--;
+    for(const o of this.ob){
+      o.z+=.0075+this.t/goalT*.003;
+      if(!o.h&&o.z>.84&&o.z<.99&&o.l==this.l){
+        if(o.k==2){o.h=1;this.c++;S.stars++;upd();snd(1100,.08,'triangle')}
+        else if((o.k==0&&this.jy<22)||(o.k==1&&!this.sl)){
+          o.h=1;this.hp--;snd(160,.3,'sawtooth');
+          if(this.hp<=0){this.done=1;fail('تعثّرتَ كثيرًا! 😵');return}
+        }
+      }
+    }
+    this.ob=this.ob.filter(o=>o.z<1.05&&!o.h);
+  },
+  d(){
+    bg('#1e1b4b','#f97316');
+    const lx=(l,z)=>320+(l-1)*(30+z*190);
+    x.fillStyle='#d6a35c';x.beginPath();x.moveTo(290,120);x.lineTo(350,120);x.lineTo(640,H);x.lineTo(0,H);x.fill();
+    x.strokeStyle='#fff8';[.5,1.5].forEach(b=>{x.beginPath();x.moveTo(320+(b-1)*30,120);x.lineTo(320+(b-1)*190*1.16,H);x.stroke()});
+    for(let i=this.ob.length-1;i>=0;i--){
+      const o=this.ob[i],z=o.z,X=lx(o.l,z),Y=120+264*z*z,s=.15+z*1.1;
+      if(o.k==0){x.fillStyle='#78716c';x.fillRect(X-22*s,Y-30*s,44*s,30*s)}
+      else if(o.k==1){x.fillStyle='#b91c1c';x.fillRect(X-30*s,Y-62*s,60*s,12*s);x.fillRect(X-30*s,Y-62*s,6*s,62*s);x.fillRect(X+24*s,Y-62*s,6*s,62*s)}
+      else{x.font=28*s+'px serif';x.textAlign='center';x.fillText('🌴',X,Y-8*s)}
+    }
+    const X=lx(this.l,.92),Y=343-this.jy,h=this.sl?22:40;
+    x.fillStyle='#fff';x.fillRect(X-12,Y-h,24,h);
+    x.fillStyle='#f1c27d';x.beginPath();x.arc(X,Y-h-6,10,0,7);x.fill();
+    x.fillStyle='#d62828';x.fillRect(X-11,Y-h-12,22,4);
+    tx('❤️'.repeat(Math.max(0,this.hp))+'  🌴 '+this.c,320,24,16);
+    x.fillStyle='#fff8';x.fillRect(120,34,400,6);
+    x.fillStyle='#22c55e';x.fillRect(120,34,400*Math.min(1,this.t/1500),6);
+  }
+});
+
+// 3. الفانوس الطائر (مرحلة الطير) — مصغّر الحجم والأعمدة وأبطأ في الطيران لسهولة التحكم
+MG.lant=()=>({
+  i:'🏮 اضغط الشاشة أو ↑ أو المسافة ليرتفع الفانوس بهدوء، وعبّر من الفتحة الواسعة للإجابة الصحيحة (العلوية 🔼 أو السفلية 🔽). 5 إجابات صحيحة للفوز، ولك 3 محاولات.',
+  init(){this.y=225;this.v=0;this.n=0;this.hp=3;this.wave()},
+  wave(){this.r=rq(2);this.px=690;this.pg=-1},
+  k(d){if(d=='u')this.fl()},
+  t(){this.fl()},
+  fl(){this.v=-3.6;snd(600,.05,'triangle')},
+  u(){
+    this.v=Math.min(this.v+.14,4.2);
+    this.y+=this.v;
+    this.px-=1.35;
+    const X=120,R=9; // حجم أصغر للفانوس وأعمدة أنحف وفتحات أوسع
+    if(this.y<74||this.y>376)return this.hit();
+    if(this.px<X+R&&this.px+32>X-R){
+      const g=[[84,212],[242,370]].findIndex(a=>this.y-R>a[0]&&this.y+R<a[1]);
+      if(g<0)return this.hit();
+      this.pg=g;
+    }else if(this.px+32<X-R){
+      if(this.pg==this.r.c){snd(900,.15,'triangle');S.stars++;upd();if(++this.n>=5)return fin();this.wave()}
+      else return this.hit();
+    }
+  },
+  hit(){snd(160,.3,'sawtooth');if(--this.hp<=0)return fail('انتهت المحاولات 🏮');this.y=225;this.v=0;this.wave()},
+  d(){
+    bg('#0b1440','#312e81');const r=this.r;
+    tx(r.q,320,22,16,'#ffd166');
+    tx('🔼 '+r.o[0],632,42,13,'#fff','right');
+    tx('🔽 '+r.o[1],632,60,13,'#fff','right');
+    x.fillStyle='#7c4a1e';
+    [[72,84],[212,242],[370,384]].forEach(a=>x.fillRect(this.px,a[0],32,a[1]-a[0]));
+    x.font='20px serif';x.textAlign='center';x.fillText('🏮',120,this.y+7);
+    tx('✅ '+this.n+'/5  ❤️'+this.hp,60,22,13);
+  }
+});
+
+// 4. طبل المسحراتي
+MG.drum=()=>({
+  i:'🥁 اضرب الطبل عندما تصل النقطة إلى الخط الأصفر! ← ↑ → أو المس الطبل المناسب. أصب 16 نقرة من 24 لتوقظ الحي للسحور.',
+  init(){this.nt=[];this.tt=0;this.h=0;this.tot=0},
+  hit(l){const n=this.nt.find(o=>o.l==l&&!o.d&&Math.abs(o.y-320)<34);if(n){n.d=1;this.h++;snd(220+l*90,.12,'triangle',.2)}else snd(100,.05)},
+  k(d){const l={l:0,u:1,r:2}[d];if(l>=0)this.hit(l)},
+  t(X){this.hit(X<213?0:X<427?1:2)},
+  u(){this.tt++;if(this.tt%46==0&&this.tot<24){this.nt.push({l:rnd(3),y:60,d:0});this.tot++}this.nt.forEach(o=>o.y+=3);this.nt=this.nt.filter(o=>o.y<420);if(this.tot>=24&&!this.nt.length)return this.h>=16?fin():fail('فاتتك نقرات كثيرة 🥁')},
+  d(){
+    bg('#020617','#312e81');x.fillStyle='#fff2';
+    for(let l=0;l<3;l++)x.fillRect(l*213+6,60,201,324);
+    x.fillStyle='#fbbf24';x.fillRect(0,318,W,4);
+    for(const o of this.nt)if(!o.d){x.fillStyle=['#f87171','#4ade80','#60a5fa'][o.l];x.beginPath();x.arc(o.l*213+106,o.y,22,0,7);x.fill()}
+    x.font='40px serif';x.textAlign='center';for(let l=0;l<3;l++)x.fillText('🥁',l*213+106,372);
+    tx('الإصابات '+this.h+'/16 — '+this.tot+'/24',320,34,18,'#ffd166');
+  }
+});
+
+// 5. ورق الذاكرة
+const MP=[['﴿كُتِبَ عَلَيْكُمُ الصِّيَامُ﴾','سورة البقرة'],['﴿إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ﴾','سورة القدر'],['«تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً»','السحور'],['«الصِّيَامُ جُنَّةٌ»','وقاية من المعاصي'],['«لِلصَّائِمِ فَرْحَتَانِ»','الفطر ولقاء الله'],['﴿وَالْمُسْتَغْفِرِينَ بِالْأَسْحَارِ﴾','سورة آل عمران']];
+MG.mem=()=>({
+  i:'🃏 اقلب بطاقتين وطابق الآية أو الحديث مع سورتها أو معناها. طابق الأزواج الستة كلها!',
+  init(){this.c=[];MP.forEach((p,i)=>this.c.push({t:p[0],p:i,u:0,m:0},{t:p[1],p:i,u:0,m:0}));this.c.sort(()=>Math.random()-.5);this.o=[];this.w=0},
+  t(X,Y){if(this.w)return;const a=f((X-15)/205),b=f((Y-52)/80),c=this.c[a+b*3];if(a<0||a>2||b<0||b>3||!c||c.u||c.m)return;c.u=1;snd(500,.06);this.o.push(c);if(this.o.length==2){const[p,q]=this.o;if(p.p==q.p){p.m=q.m=1;S.stars+=2;upd();snd(900,.15,'triangle');this.o=[];if(this.c.every(c=>c.m))setTimeout(fin,500)}else this.w=40}},
+  u(){if(this.w&&--this.w==0){this.o.forEach(c=>c.u=0);this.o=[]}},
+  d(){bg('#3b0764','#1e1b4b');tx('🃏 طابق الآية أو الحديث مع معناها',320,32,17,'#ffd166');this.c.forEach((c,i)=>{const X=20+i%3*205,Y=56+f(i/3)*80;x.fillStyle=c.m?'#166534':c.u?'#fef3c7':'#4c1d95';x.beginPath();x.roundRect(X,Y,190,68,12);x.fill();x.strokeStyle='#ffd166';x.stroke();if(c.u||c.m)tx(c.t,X+95,Y+40,13,c.m?'#bbf7d0':'#451a03','center',176);else tx('🌙',X+95,Y+44,28)})}
+});
+
+// 6. زعيم الغفلة
+MG.boss=()=>({
+  i:'👾 أجب عن الأسئلة لتضرب زعيم الغفلة! 6 إجابات صحيحة للفوز، وكل خطأ يكلّفك قلبًا من 3. اختر باللمس أو ← ↑ →.',
+  init(){this.b=6;this.hp=3;this.fx=0;this.ask()},
+  ask(){this.r=rq()},
+  pick(j){if(this.fx||!this.b||!this.hp)return;if(j==this.r.c){this.b--;this.fx=20;snd(800,.2,'triangle');S.stars+=2;upd();if(!this.b)return void setTimeout(fin,600);this.ask()}else{this.hp--;snd(150,.3,'sawtooth');if(!this.hp)setTimeout(()=>fail('هزمك الزعيم! 👾'),400)}},
+  k(d){const j={l:0,u:1,r:2}[d];if(j>=0)this.pick(j)},
+  t(X,Y){const j=f((Y-236)/48);if(j>=0&&j<3)this.pick(j)},
+  u(){if(this.fx>0)this.fx--},
+  d(){bg('#1c1917','#450a0a');const sh=this.fx>0?(this.fx%4<2?8:-8):0;x.font='80px serif';x.textAlign='center';x.fillText('👾',320+sh,100);x.fillStyle='#374151';x.fillRect(170,112,300,12);x.fillStyle='#ef4444';x.fillRect(170,112,300*this.b/6,12);tx('زعيم الغفلة',320,22,16,'#fca5a5');tx('❤️'.repeat(this.hp),580,24,18);tx(this.r.q,320,160,17,'#ffd166','center',600);this.r.o.forEach((o,j)=>{x.fillStyle='#1e293b';x.beginPath();x.roundRect(40,236+j*48,560,40,10);x.fill();tx(['①','②','③'][j]+' '+o,320,262+j*48,15,'#fff','center',540)})}
+});
+
+// 7. متاهة الجيران
+MG.maze=()=>({
+  i:'🍲 معك طبق إفطار! وصّله إلى بيت الجار 🏠 عبر المتاهة. حرّك بالأسهم أو السحب (يمشي حتى يصطدم بجدار). خذ النجوم ⭐ إن أردت، ولك 90 ثانية.',
+  init(){const w=21,h=11;this.g=[];for(let r=0;r<h;r++)this.g.push(Array(w).fill(1));const st=[[1,1]];this.g[1][1]=0;while(st.length){const[c,r]=st[st.length-1],n=[[2,0],[-2,0],[0,2],[0,-2]].map(d=>[c+d[0],r+d[1],d]).filter(a=>a[0]>0&&a[0]<w-1&&a[1]>0&&a[1]<h-1&&this.g[a[1]][a[0]]);if(!n.length){st.pop();continue}const a=n[rnd(n.length)];this.g[r+a[2][1]/2][c+a[2][0]/2]=0;this.g[a[1]][a[0]]=0;st.push([a[0],a[1]])}
+  this.p=[1,1];this.d=[0,0];this.t=0;this.f=0;this.st=[];for(let i=0;i<8;i++){let c,r;do{c=rnd(21);r=rnd(11)}while(this.g[r][c]);this.st.push([c,r])}},
+  k(d){this.d={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[d]},
+  u(){this.t++;if(this.t>5400)return fail('انتهى الوقت! ⏰');if(++this.f%6)return;const nc=this.p[0]+this.d[0],nr=this.p[1]+this.d[1];if((this.d[0]||this.d[1])&&!this.g[nr][nc]){this.p=[nc,nr];const i=this.st.findIndex(s=>s+''==this.p+'');if(i>=0){this.st.splice(i,1);S.stars++;upd();snd(1100,.06,'triangle')}if(nc==19&&nr==9)return fin()}else this.d=[0,0]},
+  d(){bg('#0f172a','#1e1b4b');for(let r=0;r<11;r++)for(let c=0;c<21;c++){x.fillStyle=this.g[r][c]?'#9a3412':'#fde68a';x.fillRect(5+c*30,50+r*30,30,30);if(this.g[r][c]){x.strokeStyle='#431407';x.strokeRect(5.5+c*30,50.5+r*30,29,29)}}x.font='22px serif';x.textAlign='center';this.st.forEach(s=>x.fillText('⭐',20+s[0]*30,73+s[1]*30));x.fillText('🏠',20+19*30,73+9*30);x.fillText('🧒',20+this.p[0]*30,73+this.p[1]*30);tx('⏱️ '+Math.ceil((5400-this.t)/60)+'  🍲 وصّل الطبق للجار',320,32,16,'#ffd166')}
+});
+
+let sx=0,sy=0;
+cv.onpointerdown=e=>{wake();const r=cv.getBoundingClientRect();sx=(e.clientX-r.left)*W/r.width;sy=(e.clientY-r.top)*H/r.height;if(G&&G.t)G.t(sx,sy)};
+cv.onpointerup=e=>{if(!G||!G.k)return;const r=cv.getBoundingClientRect(),dx=(e.clientX-r.left)*W/r.width-sx,dy=(e.clientY-r.top)*H/r.height-sy;if(Math.hypot(dx,dy)>30)G.k(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))};
+
+let last=0,acc=0;
+function lp(t){acc+=Math.min(50,t-last);last=t;while(acc>=16.67){if(!paused)up();acc-=16.67;frame++}dr();requestAnimationFrame(lp)}
+
+const kd=(e,v)=>{
+  wake();
+  const act=document.activeElement;
+  const tag=(act&&act.tagName)||'';
+  const isEditableInput=tag==='INPUT'||tag==='TEXTAREA'||(act&&act.isContentEditable);
+  if(isEditableInput||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.code;
+  if(v&&k=='KeyR'){replyFast();e.preventDefault();return}
+  if(v&&G&&G.k&&!e.repeat){const d={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',Space:'u'}[k];if(d){e.preventDefault();G.k(d)}}
+  if(k=='ArrowLeft'||k=='KeyA')K.l=v;
+  if(k=='ArrowRight'||k=='KeyD')K.r=v;
+  if(k=='ArrowUp'||k=='Space'||k=='KeyW'){if(v&&!K.j)K.jb=7;K.j=v;e.preventDefault()}
+};
+addEventListener('keydown',e=>kd(e,1));
+addEventListener('keyup',e=>kd(e,0));
+
+[['bl','l'],['br','r'],['bj','j'],['bd','d']].forEach(([i,k])=>{
+  const b=$(i);
+  b.oncontextmenu=e=>e.preventDefault();
+  b.onpointerdown=e=>{e.preventDefault();wake();try{b.setPointerCapture(e.pointerId)}catch(_){}if(k=='j'&&!K.j)K.jb=7;K[k]=1;if(G&&G.k)G.k({l:'l',r:'r',j:'u',d:'d'}[k])};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b['on'+ev]=()=>K[k]=0);
+});
+
+load(0);
+intro(0);
+requestAnimationFrame(lp);
+</script></body></html>
