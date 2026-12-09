@@ -4,9 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>الرحلة الرمضانية مع أمير المزيني</title>
-  <meta name="claude:search" content="لعبة منصات على طريقة ماريو، يقفز فيها الطفل ويجمع النجوم ويضرب الصناديق ليتعلم آيات وأحاديث وأحكام رمضان، ثم يجيب أسئلة عند بوابة كل مرحلة.">
   <style>
-    /* إعدادات التنسيق العامة ووضع الداكن الآمن مع الحواف */
+    /* إعدادات التنسيق العامة والوضع الليلي الآمن مع الحواف */
     :root {
       color-scheme: dark;
       box-sizing: border-box;
@@ -75,7 +74,7 @@
       touch-action: none;
     }
 
-    /* النوافذ المنبثقة والبطاقات والأسئلة والخاتمة */
+    /* النوافذ المنبثقة والبطاقات والأسئلة والمقدمة والخاتمة */
     #ov {
       position: fixed;
       inset: 0;
@@ -163,22 +162,22 @@
       border-color: #ffd166;
     }
 
-    /* بطاقة شخصية أمير المزيني في الخاتمة */
+    /* بطاقة شخصية أمير المزيني في المقدمة والخاتمة */
     .amir-showcase {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at top, rgba(255, 209, 102, .24), rgba(9, 16, 41, .92));
-      border: 1.5px solid rgba(255, 209, 102, .75);
+      background: radial-gradient(circle at top, rgba(255, 209, 102, .26), rgba(9, 16, 41, .94));
+      border: 1.5px solid rgba(255, 209, 102, .78);
       border-radius: 18px;
       padding: 14px 16px;
       margin: 12px 0 14px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, .35), inset 0 0 18px rgba(255, 209, 102, .12);
     }
-    canvas#amir-portrait {
-      width: 104px;
-      height: 116px;
+    canvas.amir-portrait {
+      width: 112px;
+      height: 124px;
       background: transparent;
       border-radius: 12px;
     }
@@ -392,7 +391,7 @@
       ],
       [
         { k: '📜 حديث', h: 'تعجيل الفطر عند الغروب', t: '«لَا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ» فور تحقق غروب الشمس.', s: 'متفق عليه' },
-        { k: '📜 حديث', h: 'هدي النبي ﷺ في الفطر', t: '«كَانَ رَسُولُ اللَّهِ ﷺ يُفْطِرُ عَلَى رُطَبَاتٍ، فَإِنْ لَمْ تَكُنْ فَتُمَيْرَاتٍ، فَإِنْ لَكُنْ حَسَا حَسَوَاتٍ مِنْ مَاءٍ»', s: 'رواه أبو داود' },
+        { k: '📜 حديث', h: 'هدي النبي ﷺ في الفطر', t: '«كَانَ رَسُولُ اللَّهِ ﷺ يُفْطِرُ عَلَى رُطَبَاتٍ، فَإِنْ لَمْ تَكُنْ فَتُمَيْرَاتٍ، فَإِنْ لَمْ تَكُنْ حَسَا حَسَوَاتٍ مِنْ مَاءٍ»', s: 'رواه أبو داود' },
         { k: '🤲 دعاء', h: 'دعاء الإفطار المأثور', t: '«ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ»', s: 'رواه أبو داود' },
         { k: '✅ أحكام', h: 'ما لا يفسد الصيام', t: 'يصح الصوم مع استعمال السواك، والاغتسال، والتبرد بالماء، والمضمضة دون مبالغة أو ابتلاع ماء.', s: '' },
         { k: '📖 آية', h: 'رخصة المريض والمسافر', t: '﴿فَمَنْ كَانَ مِنْكُمْ مَرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ﴾', s: 'سورة البقرة: 184' },
@@ -502,7 +501,7 @@
 
     function save() {
       try {
-        localStorage.setItem('amr_ramadan_v2', JSON.stringify({
+        localStorage.setItem('amr_ramadan_v3', JSON.stringify({
           si, lv, st: S.stars, ok: S.ok, s: [...S.seen], g: [...GOT]
         }));
       } catch (e) {}
@@ -580,9 +579,9 @@
         }
       }
 
-      // شخصيات عابرة بحركة بطيئة ومريحة وعدد مناسب للتحدي
+      // شخصيات عابرة بعدد مناسب للتحدي وحركة بطيئة ومريحة
       en = [];
-      for (let c = 18; c < len - 15; c += 9 + (R() * 2 | 0)) {
+      for (let c = 17; c < len - 15; c += 8 + (R() * 2 | 0)) {
         if (!g[c - 1] && !g[c] && !g[c + 1] && !g[c + 2] && m[7][c] === '.') {
           en.push({
             x: c * T + 4,
@@ -643,7 +642,7 @@
         jt: 0,
         gp: 0
       };
-      cam = Math.max(0, Math.min(len * T - W, p.x - 240));
+      cam = Math.max(0, Math.min(Math.max(0, len * T - W), p.x - 240));
       upd();
     }
 
@@ -694,17 +693,116 @@
       go2();
     }
 
-    // مقدمة مخصصة ومرتبة لأمير المزيني
+    // رسم بورتريه أمير المزيني بلفتة شكر وترحيب دافئة
+    function drawAmirPortrait() {
+      const canvases = document.querySelectorAll('canvas.amir-portrait');
+      canvases.forEach(pcv => {
+        const px = pcv.getContext('2d');
+        px.clearRect(0, 0, pcv.width, pcv.height);
+
+        const halo = px.createRadialGradient(56, 52, 6, 56, 54, 50);
+        halo.addColorStop(0, 'rgba(255, 209, 102, 0.38)');
+        halo.addColorStop(1, 'rgba(255, 209, 102, 0)');
+        px.fillStyle = halo;
+        px.beginPath();
+        px.arc(56, 54, 50, 0, Math.PI * 2);
+        px.fill();
+
+        px.fillStyle = '#f8fafc';
+        px.beginPath();
+        px.roundRect(26, 74, 60, 42, [15, 15, 6, 6]);
+        px.fill();
+        px.strokeStyle = '#cbd5e1';
+        px.lineWidth = 1.5;
+        px.stroke();
+
+        px.fillStyle = '#f1c27d';
+        px.beginPath();
+        px.roundRect(80, 68, 12, 24, 6);
+        px.fill();
+        px.strokeStyle = '#d99b52';
+        px.lineWidth = 1;
+        px.stroke();
+
+        px.strokeStyle = '#94a3b8';
+        px.beginPath();
+        px.moveTo(50, 74);
+        px.lineTo(56, 89);
+        px.lineTo(62, 74);
+        px.stroke();
+
+        px.fillStyle = '#f1c27d';
+        px.fillRect(50, 63, 12, 12);
+        px.beginPath();
+        px.arc(56, 48, 18.5, 0, Math.PI * 2);
+        px.fill();
+
+        px.fillStyle = '#ffffff';
+        px.beginPath();
+        px.arc(56, 46, 20, Math.PI * 0.95, Math.PI * 2.05);
+        px.lineTo(78, 72);
+        px.lineTo(69, 69);
+        px.lineTo(67, 50);
+        px.lineTo(45, 50);
+        px.lineTo(43, 69);
+        px.lineTo(34, 72);
+        px.closePath();
+        px.fill();
+        px.strokeStyle = '#e2e8f0';
+        px.lineWidth = 1;
+        px.stroke();
+
+        px.strokeStyle = '#0f172a';
+        px.lineWidth = 4.4;
+        px.lineCap = 'round';
+        px.beginPath();
+        px.moveTo(37, 34);
+        px.quadraticCurveTo(56, 27, 75, 34);
+        px.stroke();
+
+        px.strokeStyle = '#451a03';
+        px.lineWidth = 1.6;
+        px.beginPath();
+        px.moveTo(46, 44);
+        px.lineTo(51, 43);
+        px.moveTo(61, 43);
+        px.lineTo(66, 44);
+        px.stroke();
+
+        px.fillStyle = '#0f172a';
+        px.beginPath();
+        px.arc(49.5, 48, 2.3, 0, Math.PI * 2);
+        px.arc(62.5, 48, 2.3, 0, Math.PI * 2);
+        px.fill();
+
+        px.strokeStyle = '#7c2d12';
+        px.lineWidth = 2.2;
+        px.beginPath();
+        px.arc(56, 53.5, 6, 0.15 * Math.PI, 0.85 * Math.PI);
+        px.stroke();
+      });
+    }
+
+    // مقدمة مطوّلة ودافئة مع رسمة أمير المزيني
     function intro(savedObj) {
       const L = LV[lv];
-      ov(`<h2>${si ? '' : '<small>🌙 الرحلة الرمضانية مع أمير المزيني</small><br>أهلًا بك في رحلة أمير المزيني<br>'}المرحلة ${si + 1}: ${L.n}</h2>
-        ${si ? '' : '<div class="farewell-panel"><p class="q">مرحبًا بك في هذه الرحلة الرمضانية المباركة مع أمير المزيني، حيث نجمع بين المتعة والمعرفة، ونتعلّم معًا آيات القرآن، والأحاديث النبوية، وأحكام الصيام، وآداب رمضان، ونواجه المواقف اليومية بالحكمة والخلق الطيب 🌙</p></div>'}
+      ov(`<h2>${si ? '' : '<small>🌙 الرحلة الرمضانية مع أمير المزيني</small><br>'}المرحلة ${si + 1}: ${L.n}</h2>
+        ${si ? '' : `<div class="amir-showcase">
+          <canvas class="amir-portrait" width="112" height="124"></canvas>
+          <div class="amir-caption">أمير المزيني — يرحّب بك في رحلة رمضان المباركة</div>
+        </div>
+        <div class="farewell-panel">
+          <p class="q">أهلًا بك وسهلًا في هذه الرحلة الرمضانية الماتعة مع أمير المزيني، حيث نفتح معًا أبواب الخير والمعرفة في شهر الرحمة والبركة.</p>
+          <p>في هذه الرحلة ستتعلّم آيات من كتاب الله، وأحاديث نبوية شريفة، وأحكام الصيام المهمة، وتفرّق بين المباح والممنوع، وتعيش مواقف جميلة تعلّمنا الصبر، وحسن الخلق، وتفقد الجيران، واستقبال الليالي المباركة بقلب مطمئن.</p>
+          <p>خذ وقتك واستمتع بكل خطوة، فكل معلومة تتعلّمها اليوم هي نور يرافقك في أيامك كلها 🌙</p>
+        </div>`}
         <p>${L.d}</p>
         ${L.tm ? '<p>⏱️ لديك ' + L.tm + ' ثانية!</p>' : ''}
         <p><small>🚩 أعلام الحفظ تحفظ تقدمك. ⬅️ ➡️ للحركة، المسافة أو ⬆️ للقفز — وعلى الجوال استخدم الأزرار</small></p>
         <button class="b" onclick="cl()">ابدأ المغامرة 🚀</button>
         <button class="b sec" onclick="openStages()">🗺️ اختيار المرحلة</button>
         ${savedObj ? `<button class="b sec" onclick="resume()">▶ متابعة من المرحلة ${savedObj.si + 1}</button>` : ''}`);
+      drawAmirPortrait();
     }
 
     function card(i) {
@@ -983,103 +1081,25 @@
       save();
     }
 
-    // رسم بورتريه أمير المزيني في شاشة الخاتمة
-    function drawAmirPortrait() {
-      const pcv = $('amir-portrait');
-      if (!pcv) return;
-      const px = pcv.getContext('2d');
-      px.clearRect(0, 0, pcv.width, pcv.height);
-
-      // هالة دافئة خلف الشخصية
-      const halo = px.createRadialGradient(52, 46, 6, 52, 52, 46);
-      halo.addColorStop(0, 'rgba(255, 209, 102, 0.35)');
-      halo.addColorStop(1, 'rgba(255, 209, 102, 0)');
-      px.fillStyle = halo;
-      px.beginPath();
-      px.arc(52, 52, 46, 0, Math.PI * 2);
-      px.fill();
-
-      // الثوب الأبيض الأنيق
-      px.fillStyle = '#f8fafc';
-      px.beginPath();
-      px.roundRect(24, 68, 56, 40, [14, 14, 6, 6]);
-      px.fill();
-      px.strokeStyle = '#cbd5e1';
-      px.lineWidth = 1.5;
-      px.stroke();
-
-      // ياقة الثوب
-      px.strokeStyle = '#94a3b8';
-      px.beginPath();
-      px.moveTo(46, 68);
-      px.lineTo(52, 82);
-      px.lineTo(58, 68);
-      px.stroke();
-
-      // الرقبة والوجه
-      px.fillStyle = '#f1c27d';
-      px.fillRect(46, 58, 12, 12);
-      px.beginPath();
-      px.arc(52, 44, 18, 0, Math.PI * 2);
-      px.fill();
-
-      // الغترة البيضاء والعقال الأسود
-      px.fillStyle = '#ffffff';
-      px.beginPath();
-      px.arc(52, 42, 19.5, Math.PI * 0.95, Math.PI * 2.05);
-      px.lineTo(74, 66);
-      px.lineTo(65, 63);
-      px.lineTo(63, 46);
-      px.lineTo(41, 46);
-      px.lineTo(39, 63);
-      px.lineTo(30, 66);
-      px.closePath();
-      px.fill();
-      px.strokeStyle = '#e2e8f0';
-      px.lineWidth = 1;
-      px.stroke();
-
-      // العقال
-      px.strokeStyle = '#0f172a';
-      px.lineWidth = 4.2;
-      px.lineCap = 'round';
-      px.beginPath();
-      px.moveTo(33, 30);
-      px.quadraticCurveTo(52, 24, 71, 30);
-      px.stroke();
-
-      // العيون والابتسامة الودودة
-      px.fillStyle = '#0f172a';
-      px.beginPath();
-      px.arc(46, 44, 2.2, 0, Math.PI * 2);
-      px.arc(58, 44, 2.2, 0, Math.PI * 2);
-      px.fill();
-
-      px.strokeStyle = '#7c2d12';
-      px.lineWidth = 2;
-      px.beginPath();
-      px.arc(52, 49, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
-      px.stroke();
-    }
-
-    // خاتمة مخصصة لأمير المزيني دون أي إشارة لمن أسهم بصنع اللعبة
+    // خاتمة مطوّلة من القلب إلى القلب مع رسمة أمير المزيني
     function nxt() {
       if (si < ST.length - 1) {
         si++;
         go2();
       } else {
         try {
-          localStorage.removeItem('amr_ramadan_v2');
+          localStorage.removeItem('amr_ramadan_v3');
         } catch (e) {}
         paused = true;
         ov(`<h2>✨ مسك الختام — الرحلة الرمضانية مع أمير المزيني</h2>
           <div class="amir-showcase">
-            <canvas id="amir-portrait" width="104" height="116"></canvas>
-            <div class="amir-caption">أمير المزيني — كلمة محبة ودعاء من القلب</div>
+            <canvas class="amir-portrait" width="112" height="124"></canvas>
+            <div class="amir-caption">أمير المزيني — يشكرك من القلب ويدعو لك بتمام القبول</div>
           </div>
           <div class="farewell-panel">
-            <p class="q">من القلب إلى القلب، أشكرك جزيل الشكر على إتمام هذه الرحلة الرمضانية المباركة، وعلى حرصك الجميل على معرفة الأمور الدينية وأحكام الصيام وآداب رمضان التي ينبغي معرفتها والعمل بها.</p>
-            <p>أسأل الله العلي القدير أن يرزقك كمال الصيام والقيام، وأن يجعل أيامك عامرة بالطمأنينة والبركة والقبول مع أهلك ومن تحب 🌙</p>
+            <p class="q">من القلب إلى القلب، أشكرك جزيل الشكر على وصولك إلى نهاية هذه الرحلة الرمضانية المباركة، وعلى صبرك الجميل وحرصك الصادق على تعلّم الأمور الدينية وأحكام الصيام وآداب رمضان التي ينبغي لكل مسلم معرفتها والعمل بها في حياته.</p>
+            <p>كم يسعدني أن أرى هذا الاهتمام بالقرآن والحديث وفقه الصيام وحسن التعامل مع الجيران وضبط النفس في كل حال، فالعلم النافع والعمل الطيب هما أجمل ما يرافق الإنسان في شهر رمضان وبعده.</p>
+            <p>أسأل الله العلي القدير أن يرزقك كمال الصيام والقيام، وأن يغفر لك ويرحمك، وأن يجعل أيامك ولياليك عامرة بالسكينة والبركة والرضا والقبول مع أهلك وكل من تحب 🌙</p>
           </div>
           <div class="farewell-stats">
             <div>⭐ النجوم: <b>${S.stars}</b></div>
@@ -1452,7 +1472,6 @@
             x.arc(px, py, rad, 0, Math.PI * 2);
             x.fill();
 
-            // نقوش حرشفية دقيقة على الجسد
             x.strokeStyle = 'rgba(187, 247, 208, 0.35)';
             x.lineWidth = 1;
             x.beginPath();
@@ -1461,7 +1480,6 @@
           }
         }
 
-        // رأس الثعبان الواقعي مع العيون واللسان
         const hd = pts[0];
         const ang = Math.atan2(this.v[1], this.v[0]);
         x.save();
@@ -1673,7 +1691,6 @@
         x.save();
         x.translate(cx, cy);
 
-        // توهج دافئ حول الفانوس
         const glow = x.createRadialGradient(0, 2, 4, 0, 2, 34);
         glow.addColorStop(0, 'rgba(255, 224, 130, 0.75)');
         glow.addColorStop(0.55, 'rgba(245, 158, 11, 0.25)');
@@ -1683,7 +1700,6 @@
         x.arc(0, 2, 34, 0, Math.PI * 2);
         x.fill();
 
-        // حلقة التعليق العلوية والغطاء
         x.strokeStyle = '#fbbf24';
         x.lineWidth = 2;
         x.beginPath();
@@ -1698,7 +1714,6 @@
         x.closePath();
         x.fill();
 
-        // جسم الفانوس المضيء بزجاج ذهبي وبرتقالي
         const bodyGrad = x.createLinearGradient(-12, -12, 12, 14);
         bodyGrad.addColorStop(0, '#fef08a');
         bodyGrad.addColorStop(0.5, '#f59e0b');
@@ -1713,7 +1728,6 @@
         x.closePath();
         x.fill();
 
-        // أعمدة معدنية وقوس زخرفي
         x.strokeStyle = '#78350f';
         x.lineWidth = 1.6;
         x.stroke();
@@ -1724,7 +1738,6 @@
         x.lineTo(11, 1);
         x.stroke();
 
-        // قاعدة الفانوس
         x.fillStyle = '#78350f';
         x.fillRect(-11, 13, 22, 4);
         x.restore();
@@ -2133,7 +2146,7 @@
 
     // بدء التشغيل الآمن
     try {
-      sv = JSON.parse(localStorage.getItem('amr_ramadan_v2'));
+      sv = JSON.parse(localStorage.getItem('amr_ramadan_v3'));
     } catch (e) {}
     load(0);
     intro(sv && sv.si > 0 ? sv : null);
