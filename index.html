@@ -1403,6 +1403,48 @@
     });
 
     // 3. الفانوس الطائر (بفتحات موزونة وقابلة للقفز والعبور بسهولة)
+    // فانوس رمضاني مرسوم بالكامل (بدل الإيموجي)
+    function drawFanous(cx, cy) {
+      x.fillStyle = 'rgba(253, 224, 71, .28)';
+      x.beginPath();
+      x.arc(cx, cy, 22, 0, 7);
+      x.fill();
+      x.strokeStyle = '#b45309';
+      x.lineWidth = 2;
+      x.beginPath();
+      x.arc(cx, cy - 17, 4, 0, 7);
+      x.stroke();
+      x.lineWidth = 1;
+      x.fillStyle = '#92400e';
+      x.fillRect(cx - 8, cy - 13, 16, 4);
+      const g = x.createLinearGradient(0, cy - 10, 0, cy + 10);
+      g.addColorStop(0, '#fde68a');
+      g.addColorStop(.5, '#f59e0b');
+      g.addColorStop(1, '#b45309');
+      x.fillStyle = g;
+      x.beginPath();
+      x.moveTo(cx - 6, cy - 9);
+      x.quadraticCurveTo(cx - 14, cy, cx - 6, cy + 9);
+      x.lineTo(cx + 6, cy + 9);
+      x.quadraticCurveTo(cx + 14, cy, cx + 6, cy - 9);
+      x.closePath();
+      x.fill();
+      x.strokeStyle = '#78350f';
+      x.beginPath();
+      x.moveTo(cx, cy - 7);
+      x.lineTo(cx, cy + 7);
+      x.moveTo(cx - 6, cy);
+      x.lineTo(cx + 6, cy);
+      x.stroke();
+      x.fillStyle = '#92400e';
+      x.fillRect(cx - 6, cy + 9, 12, 3);
+      x.strokeStyle = '#fbbf24';
+      x.beginPath();
+      x.moveTo(cx, cy + 12);
+      x.lineTo(cx, cy + 18);
+      x.stroke();
+    }
+
     MG.lant = () => ({
       init() {
         this.y = 210;
@@ -1432,11 +1474,11 @@
         this.px -= 1.5;
         const X = 120, R = 12;
         if (this.y < 76 || this.y > 368) return this.hit();
-        if (this.px < X + R && this.px + 38 > X - R) {
-          const g = [[112, 186], [248, 322]].findIndex(a => this.y - R > a[0] && this.y + R < a[1]);
+        if (this.px < X + R && this.px + 26 > X - R) {
+          const g = [[100, 196], [236, 332]].findIndex(a => this.y - R > a[0] && this.y + R < a[1]);
           if (g < 0) return this.hit();
           this.pg = g;
-        } else if (this.px + 38 < X - R) {
+        } else if (this.px + 26 < X - R) {
           if (this.pg === this.r.c) {
             snd(900, .15, 'triangle');
             S.stars++;
@@ -1462,10 +1504,10 @@
         tx('🔼 ' + r.o[0], 632, 42, 13, '#fff', 'right', 610);
         tx('🔽 ' + r.o[1], 632, 60, 13, '#fff', 'right', 610);
         x.fillStyle = '#7c4a1e';
-        [[72, 112], [186, 248], [322, 384]].forEach(a => x.fillRect(this.px, a[0], 38, a[1] - a[0]));
+        [[72, 100], [196, 236], [332, 384]].forEach(a => x.fillRect(this.px, a[0], 26, a[1] - a[0]));
         x.font = '30px serif';
         x.textAlign = 'center';
-        x.fillText('🏮', 120, this.y + 10);
+        drawFanous(120, this.y);
         tx('✅ ' + this.n + '/5  ❤️' + this.hp, 60, 22, 13);
       }
     });
