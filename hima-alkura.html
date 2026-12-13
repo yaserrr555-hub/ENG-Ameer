@@ -61,7 +61,7 @@ const ctx = cv.getContext("2d");
 const $ = id => document.getElementById(id);
 
 // ---------- السرعة ----------
-const SPEEDS = [{ n: "بطيئة", k: 0.75, e: "🐢" }, { n: "عادية", k: 1, e: "⚡" }, { n: "سريعة", k: 1.3, e: "🚀" }];
+const SPEEDS = [{ n: "بطيئة", k: 1.0, e: "🐢" }, { n: "عادية", k: 1.8, e: "⚡" }, { n: "سريعة", k: 2.6, e: "🚀" }];
 let spIdx = 1;
 try { spIdx = +(localStorage.getItem("ballSpeed") || 1); } catch (e) {}
 function setSp(i) {
