@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حماية الكرة</title>
-<meta name="claude:search" content="لعبة كرة وحجارة عربية للأطفال: يحرك الطفل المجداف ليمنع الكرة من السقوط، ويكسر الحجارة بالكرة، وتسقط أحيانًا فوانيس تعطيه درعًا يحميه، في ست مراحل تزداد صعوبة.">
+<meta name="claude:search" content="لعبة كرة وحجارة عربية للأطفال: يحرك الطفل المجداف ليمنع الكرات من السقوط، ويختار نوع الفوانيس التي تسقط من الحجارة، وفيها خمسة عشر مرحلة وثلاث سرعات، وفي كل مرحلة مكتملة معلومة دينية موثّقة.">
 <style>
   :root { color-scheme: dark; }
   html, body { height: 100%; margin: 0; }
@@ -21,6 +21,7 @@
     background: linear-gradient(135deg, #ffe08a, #f59e0b);
     color: #120d1f; font: 700 15px Tahoma, Arial, sans-serif; cursor: pointer;
   }
+  button:disabled { opacity: .5; }
   canvas {
     width: min(100vw, calc((100dvh - 80px) * 0.5625)); aspect-ratio: 9 / 16;
     touch-action: none; border-radius: 14px; display: block;
@@ -36,11 +37,18 @@
   .box h2 { margin: 0 0 8px; color: #ffd166; }
   .box small { color: #5eead4; display: block; margin-top: 8px; }
   .box .fact { font-size: 17px; margin: 10px 0; }
+  .grid { display: grid; gap: 10px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .opt { padding: 12px 6px; font-size: 14px; }
+  .opt small { color: #120d1f; opacity: .8; font-size: 12px; margin: 2px 0 0; }
+  .locked { background: #3a3350; color: #8b8498; }
 </style>
 </head>
 <body>
 <div id="top">
   <span id="info"></span>
+  <button id="spd">⚡ عادية</button>
   <button id="menu">🗺️ المراحل</button>
 </div>
 <canvas id="c" width="360" height="640"></canvas>
@@ -52,15 +60,35 @@ const cv = document.getElementById("c");
 const ctx = cv.getContext("2d");
 const $ = id => document.getElementById(id);
 
-// ست مراحل: حجارة أكثر، وحجارة صلبة تحتاج ضربتين، وكرة أسرع
-const LEVELS = [
-  { rows: 4, cols: 6, hard: 0.00, speed: 3.2, name: "سهل" },
-  { rows: 5, cols: 6, hard: 0.15, speed: 3.5, name: "سهل" },
-  { rows: 5, cols: 7, hard: 0.25, speed: 3.8, name: "متوسط" },
-  { rows: 6, cols: 7, hard: 0.35, speed: 4.0, name: "متوسط" },
-  { rows: 6, cols: 8, hard: 0.45, speed: 4.3, name: "صعب" },
-  { rows: 7, cols: 8, hard: 0.55, speed: 4.6, name: "صعب جدًا" }
+// ---------- السرعة ----------
+const SPEEDS = [{ n: "بطيئة", k: 0.75, e: "🐢" }, { n: "عادية", k: 1, e: "⚡" }, { n: "سريعة", k: 1.3, e: "🚀" }];
+let spIdx = 1;
+try { spIdx = +(localStorage.getItem("ballSpeed") || 1); } catch (e) {}
+function setSp(i) {
+  spIdx = i;
+  try { localStorage.setItem("ballSpeed", String(i)); } catch (e) {}
+  $("spd").textContent = SPEEDS[i].e + " " + SPEEDS[i].n;
+}
+
+// ---------- الفوانيس التي تسقط ----------
+const POWERS = [
+  { id: "shield", n: "درع", e: "🛡️", d: "يمنع سقوط كرة واحدة" },
+  { id: "ball", n: "كرة إضافية", e: "⚪", d: "تخرج كرة جديدة" },
+  { id: "wide", n: "مجداف أعرض", e: "↔️", d: "مجداف أوسع لمدة" },
+  { id: "slow", n: "تبطئة", e: "🐢", d: "الكرات أبطأ لمدة" }
 ];
+
+// ---------- خمس عشرة مرحلة ----------
+function levelSpec(i) {
+  return {
+    rows: Math.min(8, 3 + Math.floor(i / 2)),
+    cols: i < 4 ? 6 : (i < 9 ? 7 : 8),
+    hard: Math.min(0.6, 0.05 + i * 0.04),
+    speed: 3.0 + i * 0.12,
+    name: i < 5 ? "سهل" : (i < 10 ? "متوسط" : "صعب")
+  };
+}
+const LEVELS = Array.from({ length: 15 }, (_, i) => levelSpec(i));
 const FACTS = [
   { t: "قال ﷺ: «الصيام جُنّة».", s: "متفق عليه" },
   { t: "قال ﷺ: «من فطّر صائمًا كان له مثل أجره».", s: "رواه الترمذي" },
@@ -70,14 +98,17 @@ const FACTS = [
   { t: "قال ﷺ: «الكلمة الطيبة صدقة».", s: "متفق عليه" },
   { t: "قال ﷺ: «ليس الشديد بالصُّرعة، إنما الشديد الذي يملك نفسه عند الغضب».", s: "متفق عليه" }
 ];
+let usedFacts = [];
+try { usedFacts = JSON.parse(localStorage.getItem("ballFacts") || "[]"); } catch (e) {}
+let done = [], unlocked = 1;
+try { unlocked = +(localStorage.getItem("ballUnlocked") || 1); done = JSON.parse(localStorage.getItem("ballDone") || "[]"); } catch (e) {}
 
-let lvl = 0, stones = [], ball, paddle, lives = 3, score = 0, launched = false, shield = 0, items = [], trail = [];
-let keyL = false, keyR = false, target = null;
-let done = [], unlocked = 1, usedFacts = [];
-try { unlocked = +(localStorage.getItem("ballUnlocked") || 1); done = JSON.parse(localStorage.getItem("ballDone") || "[]"); usedFacts = JSON.parse(localStorage.getItem("ballFacts") || "[]"); } catch (e) {}
-
+// ---------- الحالة ----------
 const rnd = n => Math.random() * n | 0;
-const PAD = { w: 96, h: 12, y: H - 70 };
+let lvl = 0, stones = [], balls = [], items = [], paddle = { x: 0, w: 96 }, lives = 3, score = 0;
+let shield = 0, wideT = 0, slowT = 0, pick = "shield", trail = [];
+let keyL = false, keyR = false, target = null;
+const PAD_Y = H - 70, PAD_H = 12;
 
 function buildLevel(i) {
   const L = LEVELS[i];
@@ -87,34 +118,33 @@ function buildLevel(i) {
     const hard = Math.random() < L.hard;
     stones.push({ x: 12 + c * (sw + 4), y: 96 + r * 26, w: sw, h: 22, hp: hard ? 2 : 1, hard, alive: true });
   }
-  paddle = { x: W / 2 - PAD.w / 2 };
-  resetBall();
   items = [];
-  shield = 0;
+  shield = 0; wideT = 0; slowT = 0;
+  paddle.w = 96;
   lives = 3;
-  launched = false;
+  balls = [];
+  spawnStuck();
 }
-function resetBall() {
-  const L = LEVELS[lvl];
-  ball = { x: paddle.x + PAD.w / 2, y: PAD.y - 10, vx: 0, vy: 0, r: 7, speed: L.speed };
+function spawnStuck() {
+  balls = [{ x: paddle.x + paddle.w / 2, y: PAD_Y - 9, vx: 0, vy: 0, r: 7, stuck: true }];
   trail = [];
-  launched = false;
 }
-function launch() {
-  if (launched) return;
-  const a = (Math.random() * 0.8 - 0.4) - Math.PI / 2;
-  ball.vx = Math.cos(a) * ball.speed;
-  ball.vy = Math.sin(a) * ball.speed;
-  launched = true;
+function launchAll() {
+  const L = LEVELS[lvl];
+  for (const b of balls) {
+    if (!b.stuck) continue;
+    const a = (Math.random() * 0.8 - 0.4) - Math.PI / 2;
+    const sp = L.speed * SPEEDS[spIdx].k;
+    b.vx = Math.cos(a) * sp;
+    b.vy = Math.sin(a) * sp;
+    b.stuck = false;
+  }
 }
-
-function setLevel(i) {
-  lvl = i;
-  buildLevel(i);
-  updateTop();
-}
-function updateTop() {
-  $("info").textContent = "المرحلة " + (lvl + 1) + "/" + LEVELS.length + "  · " + LEVELS[lvl].name + "   ❤️ " + lives + "   ⭐ " + score;
+function speedOf(b) { return Math.hypot(b.vx, b.vy); }
+function setSpeedOf(b, sp) {
+  const m = speedOf(b) || 1;
+  b.vx = b.vx / m * sp;
+  b.vy = b.vy / m * sp;
 }
 
 // ---------- الفيزياء ----------
@@ -122,89 +152,101 @@ function update() {
   if (keyL) { paddle.x -= 7; target = null; }
   if (keyR) { paddle.x += 7; target = null; }
   if (target !== null) paddle.x += (target - paddle.x) * 0.35;
-  paddle.x = Math.max(0, Math.min(W - PAD.w, paddle.x));
-  if (!launched) {
-    ball.x = paddle.x + PAD.w / 2;
-    ball.y = PAD.y - ball.r - 1;
-    return;
-  }
-  trail.push([ball.x, ball.y]);
-  if (trail.length > 6) trail.shift();
-  ball.x += ball.vx;
-  ball.y += ball.vy;
+  paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
+  if (wideT > 0) { wideT--; if (!wideT) paddle.w = 96; }
+  if (slowT > 0) slowT--;
 
-  if (ball.x - ball.r < 0) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
-  if (ball.x + ball.r > W) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
-  if (ball.y - ball.r < 0) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+  for (const b of balls) if (b.stuck) { b.x = paddle.x + paddle.w / 2; b.y = PAD_Y - b.r - 1; }
 
-  // المجداف
-  if (ball.vy > 0 && ball.y + ball.r >= PAD.y && ball.y - ball.r <= PAD.y + PAD.h &&
-      ball.x >= paddle.x - ball.r && ball.x <= paddle.x + PAD.w + ball.r) {
-    const off = (ball.x - (paddle.x + PAD.w / 2)) / (PAD.w / 2);
-    const a = -Math.PI / 2 + off * 1.0;
-    ball.vx = Math.cos(a) * ball.speed;
-    ball.vy = Math.sin(a) * ball.speed;
-    ball.y = PAD.y - ball.r;
-  }
-
-  // الحجارة
-  for (const s of stones) {
-    if (!s.alive) continue;
-    const nx = Math.max(s.x, Math.min(ball.x, s.x + s.w));
-    const ny = Math.max(s.y, Math.min(ball.y, s.y + s.h));
-    const dx = ball.x - nx, dy = ball.y - ny;
-    if (dx * dx + dy * dy <= ball.r * ball.r) {
-      if (Math.abs(dx) > Math.abs(dy)) ball.vx = -ball.vx; else ball.vy = -ball.vy;
-      s.hp--;
-      if (s.hp <= 0) {
-        s.alive = false;
-        score += s.hard ? 20 : 10;
-        if (Math.random() < 0.12) items.push({ x: s.x + s.w / 2, y: s.y + s.h, vy: 2 });
+  const base = LEVELS[lvl].speed * SPEEDS[spIdx].k * (slowT > 0 ? 0.6 : 1);
+  for (const b of balls) {
+    if (b.stuck) continue;
+    setSpeedOf(b, base);
+    b.x += b.vx;
+    b.y += b.vy;
+    if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); }
+    if (b.x + b.r > W) { b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+    if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); }
+    if (b.vy > 0 && b.y + b.r >= PAD_Y && b.y - b.r <= PAD_Y + PAD_H && b.x >= paddle.x - b.r && b.x <= paddle.x + paddle.w + b.r) {
+      const off = (b.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2) + (Math.random() - 0.5) * 0.2;
+      const a = -Math.PI / 2 + off * 1.0;
+      b.vx = Math.cos(a) * base;
+      b.vy = Math.sin(a) * base;
+      b.y = PAD_Y - b.r;
+    }
+    for (const s of stones) {
+      if (!s.alive) continue;
+      const nx = Math.max(s.x, Math.min(b.x, s.x + s.w));
+      const ny = Math.max(s.y, Math.min(b.y, s.y + s.h));
+      const dx = b.x - nx, dy = b.y - ny;
+      if (dx * dx + dy * dy <= b.r * b.r) {
+        if (Math.abs(dx) > Math.abs(dy)) b.vx = -b.vx; else b.vy = -b.vy;
+        s.hp--;
+        if (s.hp <= 0) breakStone(s);
+        updateTop();
+        break;
       }
-      updateTop();
-      break;
+    }
+    // لا تسمح للكرة أن ترتد عموديًا فقط، حتى لا تدور في العمود نفسه
+    if (Math.abs(b.vx) < 0.35 * base) {
+      b.vx = (b.vx < 0 ? -1 : 1) * 0.35 * base;
+      setSpeedOf(b, base);
     }
   }
 
-  // الفوانيس الساقطة تعطي درعًا
+  // الفوانيس الساقطة
   for (const it of items) {
-    it.y += it.vy;
-    if (it.y + 8 >= PAD.y && it.y <= PAD.y + PAD.h && it.x >= paddle.x && it.x <= paddle.x + PAD.w) {
-      shield = 1;
+    it.y += 2.2;
+    if (it.y + 8 >= PAD_Y && it.y <= PAD_Y + PAD_H && it.x >= paddle.x && it.x <= paddle.x + paddle.w) {
+      takePower(it.kind);
       it.caught = true;
-      score += 5;
-      updateTop();
     }
   }
   items = items.filter(it => !it.caught && it.y < H);
 
-  // السقوط
-  if (ball.y - ball.r > H) {
+  // الكرات التي سقطت
+  const before = balls.length;
+  balls = balls.filter(b => b.stuck || b.y - b.r <= H);
+  if (balls.length < before && balls.length === 0) {
     if (shield > 0) {
       shield = 0;
-      ball.y = PAD.y - ball.r - 2;
-      ball.vy = -Math.abs(ball.vy);
+      spawnStuck();
+      updateTop();
     } else {
       lives--;
       updateTop();
       if (lives <= 0) return gameOver();
-      resetBall();
+      spawnStuck();
     }
   }
-
   if (stones.every(s => !s.alive)) levelClear();
+}
+function breakStone(s) {
+  s.alive = false;
+  score += s.hard ? 20 : 10;
+  if (Math.random() < 0.3) items.push({ x: s.x + s.w / 2, y: s.y + s.h, kind: pick });
+}
+function takePower(kind) {
+  score += 5;
+  if (kind === "shield") shield = 1;
+  if (kind === "ball") {
+    const src = balls.find(b => !b.stuck) || balls[0];
+    const a = -Math.PI / 2 + 0.5;
+    const sp = LEVELS[lvl].speed * SPEEDS[spIdx].k;
+    if (src) balls.push({ x: src.x, y: src.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 7, stuck: false });
+  }
+  if (kind === "wide") { paddle.w = 140; wideT = 600; }
+  if (kind === "slow") slowT = 600;
+  updateTop();
 }
 
 // ---------- الرسم ----------
 function drawStone(s) {
   const base = s.hard ? (s.hp > 1 ? "#6b7280" : "#8b93a1") : "#c08457";
   const edge = s.hard ? "#374151" : "#7a4a25";
-  ctx.fillStyle = edge;
-  ctx.fillRect(s.x, s.y, s.w, s.h);
-  ctx.fillStyle = base;
-  ctx.fillRect(s.x + 1, s.y + 1, s.w - 2, s.h - 3);
-  ctx.fillStyle = "rgba(255,255,255,.18)";
-  ctx.fillRect(s.x + 2, s.y + 2, s.w - 4, 3);
+  ctx.fillStyle = edge; ctx.fillRect(s.x, s.y, s.w, s.h);
+  ctx.fillStyle = base; ctx.fillRect(s.x + 1, s.y + 1, s.w - 2, s.h - 3);
+  ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(s.x + 2, s.y + 2, s.w - 4, 3);
   if (s.hard && s.hp === 1) {
     ctx.strokeStyle = "#1f2937";
     ctx.beginPath();
@@ -216,47 +258,34 @@ function drawStone(s) {
 }
 function render() {
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#0b1a3a");
-  bg.addColorStop(1, "#2a1f4a");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  bg.addColorStop(0, "#0b1a3a"); bg.addColorStop(1, "#2a1f4a");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#fde68a";
   ctx.beginPath(); ctx.arc(320, 50, 14, 0, 7); ctx.fill();
   for (const s of stones) if (s.alive) drawStone(s);
-  // الدرع (الحافة الذهبية)
-  if (shield > 0) {
-    ctx.fillStyle = "rgba(253,224,71,.5)";
-    ctx.fillRect(0, H - 6, W, 4);
-  }
-  // المجداف
+  if (shield > 0) { ctx.fillStyle = "rgba(253,224,71,.5)"; ctx.fillRect(0, H - 6, W, 4); }
   ctx.fillStyle = "#b45309";
-  ctx.beginPath(); ctx.roundRect(paddle.x, PAD.y, PAD.w, PAD.h, 6); ctx.fill();
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillRect(paddle.x + 6, PAD.y + 3, PAD.w - 12, 3);
-  // الفوانيس
+  ctx.beginPath(); ctx.roundRect(paddle.x, PAD_Y, paddle.w, PAD_H, 6); ctx.fill();
+  ctx.fillStyle = "#fbbf24"; ctx.fillRect(paddle.x + 6, PAD_Y + 3, paddle.w - 12, 3);
+  ctx.font = "18px serif"; ctx.textAlign = "center";
   for (const it of items) {
-    ctx.fillStyle = "#e8a317";
-    ctx.beginPath(); ctx.arc(it.x, it.y, 8, 0, 7); ctx.fill();
+    const P = POWERS.find(p => p.id === it.kind);
     ctx.fillStyle = "rgba(255,209,102,.25)";
     ctx.beginPath(); ctx.arc(it.x, it.y, 14, 0, 7); ctx.fill();
+    ctx.fillText(P.e, it.x, it.y + 6);
   }
-  // أثر الكرة والكرة
-  trail.forEach(([x, y], i) => {
-    ctx.fillStyle = `rgba(255,209,102,${i / trail.length * .35})`;
-    ctx.beginPath(); ctx.arc(x, y, ball.r * i / trail.length, 0, 7); ctx.fill();
-  });
-  ctx.fillStyle = "#fff7d6";
-  ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 7); ctx.fill();
-  if (!launched) {
-    ctx.fillStyle = "#fde68a";
-    ctx.font = "bold 16px Tahoma";
-    ctx.textAlign = "center";
-    ctx.fillText("👆", W / 2, H - 110);
+  for (const b of balls) {
+    ctx.fillStyle = "#fff7d6";
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
+  }
+  if (balls.some(b => b.stuck)) {
+    ctx.fillStyle = "#fde68a"; ctx.font = "bold 16px Tahoma";
+    ctx.fillText("👆 المس لتبدأ", W / 2, H - 110);
   }
   requestAnimationFrame(render);
 }
 function loop() {
-  if (!$("ov").style.display || $("ov").style.display === "none") update();
+  if ($("ov").style.display !== "flex") update();
   setTimeout(loop, 16);
 }
 
@@ -268,18 +297,17 @@ function toX(e) {
 cv.addEventListener("pointerdown", e => {
   if ($("ov").style.display === "flex") return;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  target = toX(e) - PAD.w / 2;
-  launch();
+  target = toX(e) - paddle.w / 2;
+  launchAll();
 });
 cv.addEventListener("pointermove", e => {
   if ($("ov").style.display === "flex") return;
-  if (e.buttons || e.pointerType !== "mouse") target = toX(e) - PAD.w / 2;
+  if (e.buttons || e.pointerType !== "mouse") target = toX(e) - paddle.w / 2;
 });
-cv.addEventListener("pointerup", () => { /* المجداف يبقى في آخر مكان وصل إليه الإصبع */ });
 addEventListener("keydown", e => {
   if (e.code === "ArrowLeft") { keyL = true; target = null; }
   if (e.code === "ArrowRight") { keyR = true; target = null; }
-  if (e.code === "Space") { e.preventDefault(); launch(); }
+  if (e.code === "Space") { e.preventDefault(); launchAll(); }
 });
 addEventListener("keyup", e => {
   if (e.code === "ArrowLeft") keyL = false;
@@ -287,6 +315,10 @@ addEventListener("keyup", e => {
 });
 
 // ---------- المراحل والنوافذ ----------
+function updateTop() {
+  $("info").textContent = "المرحلة " + (lvl + 1) + "/15 · " + LEVELS[lvl].name + "  ❤️" + lives + "  ⭐" + score +
+    (shield ? "  🛡️" : "") + (balls.length > 1 ? "  ⚪×" + balls.length : "");
+}
 function nextFact() {
   let pool = FACTS.map((f, i) => i).filter(i => !usedFacts.includes(i));
   if (!pool.length) { usedFacts = []; pool = FACTS.map((f, i) => i); }
@@ -300,18 +332,32 @@ function showOverlay(html) {
   $("ov").style.display = "flex";
 }
 function hideOverlay() { $("ov").style.display = "none"; }
-function startLevel(i) { hideOverlay(); setLevel(i); }
+
+// اختيار الفوانيس قبل كل مرحلة
+function startLevel(i) {
+  lvl = i;
+  let opts = POWERS.map(p => `<button class="opt" onclick="choosePower('${p.id}', ${i})">${p.e} ${p.n}<small>${p.d}</small></button>`).join("");
+  showOverlay(`<h2>المرحلة ${i + 1} · ${LEVELS[i].name}</h2>
+    <p>اختر الفانوس الذي يسقط من الحجارة هذه المرة:</p>
+    <div class="grid g2">${opts}</div>`);
+}
+function choosePower(id, i) {
+  pick = id;
+  hideOverlay();
+  buildLevel(i);
+  updateTop();
+}
 function levelClear() {
   if (!done.includes(lvl)) done.push(lvl);
-  unlocked = Math.min(LEVELS.length, Math.max(unlocked, lvl + 2));
+  unlocked = Math.min(15, Math.max(unlocked, lvl + 2));
   try {
     localStorage.setItem("ballDone", JSON.stringify(done));
     localStorage.setItem("ballUnlocked", String(unlocked));
   } catch (e) {}
-  launched = false;
+  balls.forEach(b => (b.stuck = true));
   const f = nextFact();
-  if (lvl + 1 >= LEVELS.length) {
-    showOverlay(`<h2>🏆 حميت الكرة في كل المراحل!</h2><p>⭐ النجوم: <b>${score}</b></p>
+  if (lvl + 1 >= 15) {
+    showOverlay(`<h2>🏆 أكملت المراحل الخمس عشرة!</h2><p>⭐ النجوم: <b>${score}</b></p>
       <div class="fact">${f.t}</div><small>${f.s}</small>
       <button onclick="showMenu()">🗺️ المراحل</button>`);
   } else {
@@ -327,17 +373,20 @@ function gameOver() {
 }
 function showMenu() {
   let btns = "";
-  for (let i = 0; i < LEVELS.length; i++) {
+  for (let i = 0; i < 15; i++) {
     const open = i < unlocked;
-    btns += `<button ${open ? `onclick="startLevel(${i})"` : "disabled"}>${done.includes(i) ? "✅ " : ""}${i + 1}<div style="font-size:12px">${LEVELS[i].name}</div></button>`;
+    btns += `<button class="${open ? "" : "locked"}" ${open ? `onclick="startLevel(${i})"` : "disabled"}>${done.includes(i) ? "✅ " : ""}${i + 1}<div style="font-size:12px">${LEVELS[i].name}</div></button>`;
   }
-  showOverlay(`<h2>🗺️ اختر المرحلة</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${btns}</div>`);
+  showOverlay(`<h2>🗺️ اختر المرحلة</h2><div class="grid g3">${btns}</div>`);
 }
 $("menu").addEventListener("click", showMenu);
+$("spd").addEventListener("click", () => setSp((spIdx + 1) % SPEEDS.length));
 
-// البداية
-setLevel(0);
-showMenu();
+// ---------- البداية: ترحيب ثم اختيار مرحلة ----------
+setSp(spIdx);
+showOverlay(`<h2>🏮 حماية الكرة</h2><p>أهلًا بك يا رفيقي! حرّك المجداف لتمنع الكرة من السقوط، واكسر الحجارة. وكلما كسرت حجارة قد يسقط فانوس.</p>
+  <button onclick="showMenu()">اختيار المرحلة 🗺️</button>`);
+buildLevel(0);
 requestAnimationFrame(render);
 loop();
 </script>

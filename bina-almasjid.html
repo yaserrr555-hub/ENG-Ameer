@@ -48,6 +48,7 @@
   <span id="info"></span>
   <button id="rot" disabled>⟳ تدوير</button>
   <button id="hint" disabled>💡 تلميح</button>
+  <button id="spd">⚡ عادية</button>
   <button id="menu">🗺️ المراحل</button>
 </div>
 <canvas id="c" width="360" height="640"></canvas>
@@ -91,6 +92,15 @@ const FACTS = [
   { t: "قال ﷺ: «تبسُّمك في وجه أخيك صدقة».", s: "رواه الترمذي" }
 ];
 
+const SPEEDS = [{ n: "بلا وقت", t: 0, e: "🐢" }, { n: "٤ دقائق", t: 240, e: "⚡" }, { n: "دقيقتان", t: 120, e: "🚀" }];
+let startT = 0, timedOut = false, frame = 0;
+let spIdx = 1;
+try { spIdx = +(localStorage.getItem("bmSpeed") || 1); } catch (e) {}
+function setSp(i) {
+  spIdx = i;
+  try { localStorage.setItem("bmSpeed", String(i)); } catch (e) {}
+  $("spd").textContent = SPEEDS[i].e + " " + SPEEDS[i].n;
+}
 let lvl = 0, grid = null, groups = [], tray = [], sel = -1, flashCell = null, flashT = 0;
 let gx = 0, gy = 40, cell = 30, stars = 0, hintOn = false, unlocked = 1, done = [];
 try { unlocked = +(localStorage.getItem("bmUnlocked") || 1); done = JSON.parse(localStorage.getItem("bmDone") || "[]"); } catch (e) {}
@@ -154,6 +164,8 @@ function setupLevel(i) {
   shuffle(tray);
   sel = -1;
   hintOn = false;
+  startT = performance.now();
+  timedOut = false;
   layout();
   updateTop();
 }
@@ -254,6 +266,15 @@ function drawTray() {
   });
 }
 function render() {
+  if (!timedOut && $("ov").style.display !== "flex") {
+    const rem = remainingSec();
+    if (rem !== null && rem <= 0) {
+      timedOut = true;
+      showOverlay(`<h2>⏱️ انتهى الوقت</h2><p>لا بأس، حاول مرة أخرى وركّب القطع بسرعة.</p>
+        <button onclick="startLevel(${lvl})">أعد المرحلة 🔄</button>`);
+    } else if (frame % 30 === 0) updateTop();
+  }
+  frame++;
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, "#1b1433");
@@ -262,13 +283,22 @@ function render() {
   ctx.fillRect(0, 0, W, H);
   drawBoard();
   drawTray();
-  drawGhost();
   if (flashT > 0) flashT--;
   requestAnimationFrame(render);
 }
+function remainingSec() {
+  const lim = SPEEDS[spIdx].t;
+  if (!lim) return null;
+  return Math.max(0, lim - (performance.now() - startT) / 1000);
+}
+function fmt(sec) {
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
 function updateTop() {
   const L = LEVELS[lvl];
-  $("info").textContent = "🕌 المرحلة " + (lvl + 1) + "/" + LEVELS.length + "  · " + L.diff + "  ⭐ " + stars;
+  const rem = remainingSec();
+  $("info").textContent = "🕌 المرحلة " + (lvl + 1) + "/" + LEVELS.length + "  · " + L.diff + "  ⭐ " + stars + (rem === null ? "" : "  ⏱️ " + fmt(rem));
   $("rot").disabled = sel < 0;
   $("hint").disabled = sel < 0;
 }
@@ -283,7 +313,6 @@ function cellAt(x, y) {
   if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows) return null;
   return [c, r];
 }
-let drag = null;
 cv.addEventListener("pointerdown", e => {
   if ($("ov").style.display === "flex") return;
   const [x, y] = toLogical(e);
@@ -291,50 +320,16 @@ cv.addEventListener("pointerdown", e => {
     if (tray[i].placed) continue;
     const R = trayRect(i);
     if (x >= R.x && x <= R.x + R.w && y >= R.y && y <= R.y + R.h) {
-      drag = { i, x, y, moved: false };
-      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      sel = sel === i ? -1 : i;
+      hintOn = false;
+      updateTop();
       return;
     }
   }
-  // لمسة على الجدار: تضع القطعة المختارة في الفتحة
   const cc = cellAt(x, y);
-  if (cc && sel >= 0) placeAt(cc);
+  if (!cc || sel < 0) return;
+  placeAt(cc);
 });
-cv.addEventListener("pointermove", e => {
-  if (!drag) return;
-  const [x, y] = toLogical(e);
-  if (Math.hypot(x - drag.x, y - drag.y) > 8) drag.moved = true;
-  drag.x = x;
-  drag.y = y;
-});
-cv.addEventListener("pointerup", e => {
-  if (!drag) return;
-  const [x, y] = toLogical(e);
-  const d = drag;
-  drag = null;
-  if (!d.moved) {
-    // نقرة خفيفة على القطعة: تحديدها أو إلغاؤه
-    sel = sel === d.i ? -1 : d.i;
-    hintOn = false;
-  } else {
-    // سحب القطعة وإفلاتها فوق الجدار
-    sel = d.i;
-    const cc = cellAt(x, y);
-    if (cc) placeAt(cc);
-    else sel = -1;
-  }
-  updateTop();
-});
-function drawGhost() {
-  if (!drag || !drag.moved) return;
-  const p = tray[drag.i];
-  const s = cell;
-  const pw = (Math.max(...p.shape.map(c => c[0])) + 1) * s;
-  const ph = (Math.max(...p.shape.map(c => c[1])) + 1) * s;
-  ctx.globalAlpha = .9;
-  for (const [c, r] of p.shape) drawBrick(drag.x - pw / 2 + c * s, drag.y - ph / 2 + r * s, s, p.color);
-  ctx.globalAlpha = 1;
-}
 function placeAt(cc) {
   const p = tray[sel];
   const gp = groups.find(g => !g.filled && g.cells.some(([c, r]) => c === cc[0] && r === cc[1]));
@@ -406,6 +401,8 @@ $("hint").addEventListener("click", () => {
   hintOn = !hintOn;
 });
 $("menu").addEventListener("click", showMenu);
+$("spd").addEventListener("click", () => setSp((spIdx + 1) % SPEEDS.length));
+setSp(spIdx);
 
 // البداية
 showMenu();
