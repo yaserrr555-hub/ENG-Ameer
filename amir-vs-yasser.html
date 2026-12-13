@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أمير ضد المهندس ياسر</title>
+<meta name="claude:search" content="لعبة مغامرة من منظور علوي: أمير يوصّل الكمبيوتر والسويتش والراوتر والجوال، ويتعلم الشبكات والبروتوكولات، ويختبئ من المهندس ياسر الذي يلاحقه بالمصباح، مع فكاهة ومراحل متنوعة.">
+<style>
+  :root { color-scheme: dark; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #0b0f17; color: #e5e7eb; font-family: Tahoma, Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  #hud { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; margin-bottom: 6px; font-size: 14px; }
+  .pill { background: rgba(255,255,255,.08); border: 1px solid rgba(96,165,250,.45); border-radius: 99px; padding: 4px 12px; }
+  button { border: 0; border-radius: 10px; padding: 8px 12px; background: #2563eb; color: #fff; font: 700 14px Tahoma, Arial, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .45; }
+  #wrap { position: relative; width: min(100vw, calc((100dvh - 110px) * 1.4286)); }
+  canvas { width: 100%; height: auto; display: block; border-radius: 10px; touch-action: none; }
+  #say { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(15,23,42,.9); border: 1px solid #60a5fa; border-radius: 12px; padding: 5px 10px; font-size: 13px; max-width: 86%; text-align: center; display: none; pointer-events: none; }
+  #ov { position: fixed; inset: 0; background: rgba(2,6,23,.82); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 9; }
+  .box { background: #0f172a; border: 2px solid #60a5fa; border-radius: 16px; padding: 16px; width: min(92vw, 460px); line-height: 1.8; text-align: center; }
+  .box h2 { margin: 0 0 6px; color: #93c5fd; font-size: 20px; }
+  .opts { display: grid; gap: 8px; margin-top: 8px; }
+  .opts button { background: #1e3a8a; font-size: 15px; }
+  .muted { color: #94a3b8; font-size: 13px; }
+  #act { margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <span class="pill" id="mis"></span>
+  <span class="pill" id="obj"></span>
+  <button id="btnE" disabled>⚡ تفاعل</button>
+  <button id="btnMenu">🗂️ المهام</button>
+</div>
+<div id="wrap">
+  <canvas id="c" width="640" height="448"></canvas>
+  <div id="say"></div>
+</div>
+<div id="ov"></div>
+<script>
+"use strict";
+const TS = 32, COLS = 20, ROWS = 14, CW = 640, CH = 448;
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const $ = id => document.getElementById(id);
+
+// الخريطة: # جدار، . أرضية، T مكتب، C خزانة، h مكان اختباء
+const MAP = [
+"####################",
+"#..................#",
+"#.TTT....h.....TTT.#",
+"#.TTT.....hhh..TTT.#",
+"#...h..........h...#",
+"####.###########.###",
+"#..................#",
+"#..C..h....hh....C.#",
+"#..C.........C..h..#",
+"#.........TTT......#",
+"#..h......TTh..h...#",
+"#..................#",
+"#...h..........h...#",
+"####################"
+].map(r => (r + "                    ").slice(0, COLS));
+
+const SOLID = ch => ch === "#" || ch === "T" || ch === "C";
+
+// المهام العشر
+const MISSIONS = [
+  { t: "وصّل الكمبيوتر بالسويتش", say: "يا أمير، الكمبيوتر يحتاج يتكلم مع الشبكة. اسحب الكابل من الكمبيوتر ووصّله بالسويتش.",
+    objs: [["pc", 2, 6], ["sw", 9, 1]], links: [["pc", "sw"]],
+    q: { q: "ما وظيفة السويتش؟", o: ["يربط الأجهزة داخل الشبكة المحلية", "يوصلك بالإنترنت مباشرة", "يشحن الأجهزة"] } },
+  { t: "وصّل السويتش بالراوتر", say: "السويتش لوحده ما يكفي. الراوتر هو اللي يفتح الباب للإنترنت.",
+    objs: [["sw", 9, 1], ["rt", 17, 6]], links: [["sw", "rt"]],
+    q: { q: "أي جهاز يربط شبكتك بالإنترنت؟", o: ["الراوتر", "السويتش", "الشاشة"] } },
+  { t: "اربط الجوال بالواي فاي", say: "الجوال يتصل لاسلكيًا. وصّله بالراوتر من غير كابل.",
+    objs: [["rt", 17, 6], ["ph", 17, 12]], links: [["rt", "ph"]],
+    q: { q: "ما البروتوكول الذي يعطي الجهاز عنوان IP تلقائيًا؟", o: ["DHCP", "HTTP", "FTP"] } },
+  { t: "المطاردة الأولى: اختبئ", say: "انتبه! ياسر فتح الباب ومعه المصباح. اختبئ في المكان المظلم.",
+    chase: { time: 25, hide: true }, patrol: [[3, 1], [15, 1], [15, 12], [3, 12]],
+    q: { q: "ما الذي يحوّل اسم الموقع إلى عنوان IP؟", o: ["DNS", "DHCP", "SMTP"] } },
+  { t: "ركّب الكابل المقطوع", say: "قطعت الكابل بالغلط! ركّبه بسرعة قبل ما ياسر يلاحظ.",
+    chase: { time: 30, hide: true }, patrol: [[3, 1], [15, 1], [15, 12], [3, 12]], fix: [9, 9],
+    q: { q: "ما الذي يتسبب في انقطاع الاتصال بسرعة؟", o: ["كابل مفصول أو تالف", "شاشة مطفأة", "لون الجدار"] } },
+  { t: "احذر المصباح", say: "ياسر يمشي بالمصباح. ابق في الظل، وخلّك بعيد عن الضوء.",
+    chase: { time: 35, light: true }, patrol: [[3, 1], [15, 1], [15, 6], [3, 6], [3, 12], [15, 12]],
+    q: { q: "ما الفرق بين HTTP وHTTPS؟", o: ["HTTPS مشفّر والـHTTP غير مشفّر", "لا فرق بينهما", "HTTP أسرع دائمًا"] } },
+  { t: "رتّب رحلة الحزمة", say: "الحزمة تحتاج تسير بترتيب صحيح. رتّبها قبل ما تضيع.",
+    order: ["الكمبيوتر يسأل عن اسم الموقع (DNS)", "يفتح اتصالًا مع الخادم (TCP)", "يرسل طلب الصفحة (HTTP)", "يستلم الرد"],
+    q: { q: "ما وظيفة TCP؟", o: ["يضمن وصول البيانات كاملة وبالترتيب", "يحوّل الاسم إلى عنوان", "يشفّر الصفحة فقط"] } },
+  { t: "الخزانة والمكتب", say: "ياسر يفتّش المكتب. اختبئ في الزوايا المظللة تحت المكاتب.",
+    chase: { time: 30, hide: true }, patrol: [[3, 1], [15, 1], [15, 12], [3, 12]],
+    q: { q: "ما وظيفة جدار الحماية (Firewall)؟", o: ["يمنع الاتصالات غير المسموحة", "يطبع الملفات", "يشحن الجهاز"] } },
+  { t: "ثلاث وصلات متتالية", say: "الشبكة كلها تحتاج تتوصل خطوة بخطوة: كمبيوتر، سويتش، راوتر، جوال.",
+    objs: [["pc", 2, 6], ["sw", 9, 1], ["rt", 17, 6], ["ph", 17, 12]], links: [["pc", "sw"], ["sw", "rt"], ["rt", "ph"]],
+    q: { q: "ما عنوان MAC؟", o: ["عنوان مادي يميز كرت الشبكة", "اسم الموقع", "كلمة السر"] } },
+  { t: "الخروج من المكتب", say: "مهمتك الأخيرة: وصّل إلى باب الخروج قبل ما ياسر يمسكك.",
+    chase: { time: 40, exit: true }, patrol: [[3, 1], [15, 1], [15, 12], [3, 12]], exit: [17, 1], objs: [["card", 2, 11]],
+    q: { q: "لماذا نستخدم كلمات مرور قوية؟", o: ["لحماية الحساب من الاختراق", "لتطويل الاسم فقط", "لأن الموقع يطلبها دائمًا"] } },
+  { t: "الكابل الثاني", say: "كابل آخر انقطع. ركّبه قبل ما ينتبه ياسر، وبعدها وصّل الشبكة.",
+    objs: [["pc", 2, 11], ["sw", 15, 6]], links: [["pc", "sw"]], chase: { time: 40, hide: true }, patrol: [[3, 1], [15, 1], [15, 12], [3, 12]], fix: [9, 9],
+    q: { q: "ما الذي يضمن أن الكابل يوصل البيانات بشكل سليم؟", o: ["سلامة الكابل وتوصيله بالمنافذ الصحيحة", "لون الكابل", "طوله فقط"] } },
+  { t: "الراوتر في الزاوية", say: "الراوتر بعيد شوي. وصّل الأجهزة بالترتيب، وانتبه لأن ياسر قريب.",
+    objs: [["sw", 15, 6], ["rt", 9, 1], ["ph", 2, 1]], links: [["sw", "rt"], ["rt", "ph"]], chase: { time: 35, light: true }, patrol: [[3, 1], [15, 1], [15, 6], [3, 6], [3, 12], [15, 12]],
+    q: { q: "ما وظيفة الواي فاي في الشبكة المنزلية؟", o: ["ينقل الإنترنت لاسلكيًا بين الأجهزة والراوتر", "يشحن الجوال", "يطبع الصفحات"] } },
+  { t: "ترتيب ARP", say: "الكمبيوتر يحتاج يعرف عنوان الجهاز الذي يريده على نفس الشبكة. رتّب الخطوات.",
+    order: ["الكمبيوتر يسأل: من عنده هذا الـIP؟ (ARP)", "يعرف عنوان MAC للجهاز", "يرسل الحزمة مباشرة للجهاز", "يستلم الرد"],
+    q: { q: "ما الذي يحوّل عنوان IP إلى عنوان MAC داخل الشبكة المحلية؟", o: ["ARP", "DNS", "HTTP"] } },
+  { t: "عكس الطريق", say: "هذه المرة الوصلات بالعكس. الجوال يتصل بالراوتر ثم السويتش ثم الكمبيوتر.",
+    objs: [["ph", 2, 1], ["rt", 17, 6], ["sw", 9, 1], ["pc", 2, 6]], links: [["ph", "rt"], ["rt", "sw"], ["sw", "pc"]],
+    q: { q: "ما الذي يجعل الشبكة المحلية تعمل بسرعة؟", o: ["السويتش الذي يوجّه الحزم للجهاز المقصود", "الشاشة الكبيرة", "كثرة الكابلات"] } },
+  { t: "حماية الشبكة", say: "الشبكة الآن شغالة. لازم نحميها قبل ما يدخل عليها أحد.",
+    order: ["تغيير كلمة السر الافتراضية للراوتر", "تفعيل تشفير WPA3 أو WPA2", "تحديث برنامج الراوتر", "إغلاق المنافذ اللي ما نحتاجها"],
+    q: { q: "ما أفضل خطوة أولى لحماية الراوتر؟", o: ["تغيير كلمة السر الافتراضية", "تركه بدون كلمة سر", "إطفاؤه كل يوم"] } },
+  { t: "المطاردة الطويلة", say: "ياسر يبحث في كل الغرفة. اصبر واختبئ حتى يمشي بعيدًا.",
+    chase: { time: 55, hide: true }, patrol: [[3, 1], [15, 1], [15, 6], [3, 6], [3, 12], [15, 12], [9, 9]],
+    q: { q: "لماذا يختلف الراوتر عن السويتش؟", o: ["الراوتر يربط شبكات مختلفة، والسويتش يربط أجهزة الشبكة نفسها", "لا فرق بينهما", "الراوتر للطباعة فقط"] } },
+  { t: "ضوء المصباح الكامل", say: "ياسر شغّل المصباح على أقصى قوة. ابق بعيدًا عن الدائرة الصفراء.",
+    chase: { time: 50, light: true }, patrol: [[3, 1], [15, 1], [15, 12], [3, 12], [9, 6]],
+    objs: [["pc", 2, 11], ["sw", 9, 1]], links: [["pc", "sw"]],
+    q: { q: "ما الغرض من جدار الحماية؟", o: ["يتحكم في الاتصالات الداخلة والخارجة", "يزيد سرعة الشاشة", "يشغّل الكاميرا"] } },
+  { t: "ثلاث وصلات بعد المطاردة", say: "الشبكة تحتاج تتكامل: كمبيوتر، سويتش، راوتر، جوال. وركّب الكابل المقطوع.",
+    objs: [["pc", 2, 6], ["sw", 9, 1], ["rt", 17, 6], ["ph", 16, 11]], links: [["pc", "sw"], ["sw", "rt"], ["rt", "ph"]],
+    chase: { time: 45, hide: true }, patrol: [[3, 1], [15, 1], [15, 12], [3, 12]], fix: [9, 9],
+    q: { q: "ما الفرق بين الحزمة والإطار (Frame)؟", o: ["الحزمة طبقة IP والإطار طبقة الربط المحلي", "لا فرق بينهما", "الإطار أكبر دائمًا"] } },
+  { t: "المكتب المزدحم", say: "المكتب مليان ياسر. تحرّك بين المكاتب وخلّك مختبئ.",
+    chase: { time: 60, hide: true }, patrol: [[3, 1], [15, 1], [15, 6], [3, 6], [3, 12], [15, 12]],
+    q: { q: "ما وظيفة بروتوكول HTTPS عند التسوق الإلكتروني؟", o: ["يشفّر البيانات بين المتصفح والموقع", "يطبع الفاتورة", "يحذف الكوكيز"] } },
+  { t: "النهاية الكبرى", say: "آخر مهمة! اخرج من المكتب، ياسر يطاردك بكل قوته.",
+    chase: { time: 60, exit: true }, patrol: [[3, 1], [15, 1], [15, 12], [3, 12], [9, 6]], exit: [17, 1], objs: [["card", 2, 11]],
+    q: { q: "ما أهم شيء تتعلمه من هذه اللعبة؟", o: ["الشبكة تعمل بالترابط بين أجهزتها، وكل جهاز له دور", "الشبكات ما تحتاج تعليم", "لا فائدة من الكابلات"] } }
+];
+
+const MAX_M = MISSIONS.length;
+let hasKey = false, hideMode = false, links = [], fixed = false, mi = 0, px = 1.5 * TS, py = 1.5 * TS, carry = null, objs = [], step = 0, fixLeft = 0, fixing = false;
+let yas = null, chaseLeft = 0, hidden = false, state = "play", seen = 0, sayT = 0, score = 0, quizOk = 0;
+let keys = {}, joy = null;
+
+// ---------- مساعدات ----------
+const tileAt = (x, y) => (MAP[y] && MAP[y][x]) || "#";
+function solidAt(x, y) { return SOLID(tileAt(Math.floor(x / TS), Math.floor(y / TS))); }
+function canMove(x, y) {
+  const r = 9;
+  return !solidAt(x - r, y - r) && !solidAt(x + r, y - r) && !solidAt(x - r, y + r) && !solidAt(x + r, y + r);
+}
+let sayTimer = null;
+function say(msg, ms = 3000) {
+  const s = $("say");
+  s.textContent = msg; s.style.display = "block";
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => { s.style.display = "none"; }, ms);
+}
+function nearObj(maxD = 44) {
+  let best = null, bd = maxD;
+  for (const o of objs) {
+    const d = Math.hypot(o.x * TS + TS / 2 - px, o.y * TS + TS / 2 - py);
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best;
+}
+function onHideTile() { return tileAt(Math.floor(px / TS), Math.floor(py / TS)) === "h"; }
+function nearFix() { return MISSIONS[mi].fix && Math.hypot(MISSIONS[mi].fix[0] * TS + 16 - px, MISSIONS[mi].fix[1] * TS + 16 - py) < 44; }
+
+// ---------- بدء المهمة ----------
+function startMission(i) {
+  loadMission(i);
+  const M = MISSIONS[i];
+  if (M.order) return orderMission();
+  $("ov").style.display = "none";
+  say(M.say, 4500);
+}
+function loadMission(i) {
+  mi = i;
+  const M = MISSIONS[i];
+  objs = (M.objs || []).map(([id, x, y]) => ({ id, x, y }));
+  if (M.chase && M.patrol) {
+    let best = 0, bd = -1;
+    M.patrol.forEach((p, k) => { const d = Math.hypot(p[0] * TS - 1.5 * TS, p[1] * TS - 1.5 * TS); if (d > bd) { bd = d; best = k; } });
+    yas = { x: M.patrol[best][0] * TS + 16, y: M.patrol[best][1] * TS + 16, pi: best, dir: 0, mode: "patrol", seen: 0, lost: 0, grace: 420 };
+  } else yas = null;
+  hideMode = false; hasKey = false;
+  links = []; px = 1.5 * TS; py = 1.5 * TS; carry = null; step = 0; fixing = false; fixLeft = 0; fixed = false;
+  chaseLeft = M.chase ? M.chase.time * 60 : 0; hidden = false; state = "play"; seen = 0;
+  if (M.fix) objs.push({ id: "fx", x: M.fix[0], y: M.fix[1] });
+  hud();
+}
+// ترتيب خطوات الحزمة بالضغط
+function orderMission() {
+  const M = MISSIONS[mi];
+  const items = M.order.map((t, i) => ({ t, i })).sort(() => Math.random() - .5);
+  window.__ord = { k: 0, seq: M.order };
+  showOverlay(`<h2>🧩 رتّب رحلة الحزمة</h2><p class="muted">${M.say}</p>
+    <div class="opts">${items.map(it => `<button onclick="orderPick(this, ${it.i})">${it.t}</button>`).join("")}</div>
+    <p id="fb" class="muted"></p>`);
+}
+function orderPick(b, i) {
+  const O = window.__ord;
+  if (i === O.k) {
+    b.disabled = true; b.style.background = "#16a34a"; O.k++;
+    if (O.k === O.seq.length) { $("ov").style.display = "none"; missionDone(); }
+  } else {
+    $("fb").textContent = "ليس الترتيب الصحيح، جرّب مرة ثانية";
+  }
+}
+function hud() {
+  const M = MISSIONS[mi];
+  $("mis").textContent = "المهمة " + (mi + 1) + "/" + MAX_M + ": " + M.t;
+  let o = "";
+  if (M.links) o = "الخطوة " + (step + 1) + "/" + M.links.length;
+  if (M.chase) o = "⏱️ " + Math.ceil(chaseLeft / 60) + " ث";
+  if (M.order) o = "رتّب الحزمة";
+  $("obj").textContent = o + "  ⭐ " + score;
+}
+
+// ---------- الروابط (توصيل الكابلات) ----------
+function doInteract() {
+  if (state !== "play") return;
+  const M = MISSIONS[mi];
+  if (hideMode) { hideMode = false; say("طلعت من مخبأك"); return; }
+  if (onHideTile() && M.chase) { hideMode = true; say("اختبأت 🤫 اضغط E أو زر 🙈 للخروج"); return; }
+  if (nearFix() && M.fix) { fixing = true; fixLeft = 120; say("أركّب الكابل..."); return; }
+  const o = nearObj();
+  if (o && o.id === "card") { hasKey = true; objs = objs.filter(x => x !== o); say("أخذت بطاقة الدخول 🪪 الحين تقدر تطلع"); return; }
+  if (!o || !M.links) return;
+  const cur = M.links[step];
+  if (!cur) return;
+  if (!carry && o.id === cur[0]) { carry = o.id; say("أخذت الكابل من " + name(o.id) + ". وديه للجهاز الصحيح."); return; }
+  if (carry && o.id === cur[1] && carry === cur[0]) {
+    links.push([cur[0], cur[1]]); carry = null; step++; score += 10; hud();
+    say("تم التوصيل ✅ " + name(cur[0]) + " ↔ " + name(cur[1]));
+    if (step >= M.links.length) return missionDone();
+    return;
+  }
+  if (carry) say("هذا الجهاز مو الهدف، جرّب مرة ثانية 😅");
+}
+function name(id) {
+  return { pc: "الكمبيوتر", sw: "السويتش", rt: "الراوتر", ph: "الجوال", fx: "الكابل", card: "البطاقة" }[id] || id;
+}
+
+// ---------- المهمة المنتهية ----------
+function missionDone() {
+  state = "quiz";
+  score += 20;
+  const M = MISSIONS[mi];
+  const opts = M.q.o.map((t, j) => [t, j]).sort(() => Math.random() - .5);
+  showOverlay(`<h2>🎉 أحسنت! ${M.t}</h2><p>سؤال سريع:</p><p><b>${M.q.q}</b></p>
+    <div class="opts">${opts.map(([t, j]) => `<button onclick="answer(this, ${j === 0})">${t}</button>`).join("")}</div>
+    <p id="fb" class="muted"></p>`);
+}
+function answer(b, ok) {
+  if (ok) {
+    score += 10; quizOk++;
+    $("fb").textContent = "صحيح ✅ +10";
+    document.querySelectorAll(".opts button").forEach(x => (x.disabled = true));
+    const next = mi + 1;
+    document.querySelector("#ov .box").insertAdjacentHTML("beforeend", `<div style="margin-top:10px"><button onclick="${next < MAX_M ? `startMission(${next})` : "endGame()"}">${next < MAX_M ? "المهمة التالية ▶" : "النهاية 🏁"}</button></div>`);
+  } else {
+    b.disabled = true;
+    $("fb").textContent = "جرّب إجابة ثانية 💪";
+  }
+}
+function endGame() {
+  showOverlay(`<h2>🏁 خلصت المهام!</h2><p>أحسنت يا أمير، وأنت وياسر صرتوا أصدقاء في الشبكة.</p>
+    <p>⭐ النجوم: <b>${score}</b> · إجابات صحيحة: <b>${quizOk}/${MAX_M}</b></p>
+    <div class="opts"><button onclick="startMission(0)">العب من أول جديد 🔄</button></div>`);
+}
+
+// ---------- المطاردة ----------
+function chaseUpdate() {
+  const M = MISSIONS[mi];
+  if (!M.chase || !yas) return;
+  if (yas.grace > 0) { yas.grace--; if (yas.grace === 0) say("ياسر بدأ يبحث عنك 🔎"); }
+  // المهندس: يدور بين النقاط، ويلاحظك إن كنت في نطاق المصباح ومو مختبئ
+  const tgt = M.patrol[yas.pi];
+  const tx = tgt[0] * TS + 16, ty = tgt[1] * TS + 16;
+  const dx = px - yas.x, dy = py - yas.y, dist = Math.hypot(dx, dy);
+  yas.sweepT = (yas.sweepT || 0) + 1;
+  if (yas.grace === 0 && yas.sweepT % 480 >= 360) {
+    yas.dir = -Math.PI / 2 + Math.sin(yas.sweepT * 0.08) * 1.2;
+    if (!hidden && dist < 260 && Math.abs(Math.atan2(dy, dx) - yas.dir) < 0.9) return caught();
+    return;
+  }
+  const seesYou = yas.grace === 0 && !hidden && dist < 170 && (!M.chase.light || Math.abs(Math.atan2(dy, dx) - yas.dir) < 0.55);
+  if (seesYou) { yas.mode = "chase"; yas.lost = 0; }
+  else if (yas.mode === "chase") { yas.lost++; if (yas.lost > 150) { yas.mode = "patrol"; say("ياسر فقد أثرك 🤔"); } }
+
+  if (yas.mode === "chase") {
+    yas.dir = Math.atan2(dy, dx);
+    const sp = 0.95;
+    yas.x += Math.cos(yas.dir) * sp; yas.y += Math.sin(yas.dir) * sp;
+    if (dist < 14) return caught();
+  } else {
+    const dd = Math.hypot(tx - yas.x, ty - yas.y);
+    if (dd < 4) yas.pi = (yas.pi + 1) % M.patrol.length;
+    else { yas.dir = Math.atan2(ty - yas.y, tx - yas.x); yas.x += Math.cos(yas.dir) * 0.9; yas.y += Math.sin(yas.dir) * 0.9; }
+  }
+  if (M.chase.light || M.chase.hide) { /* الإضاءة تُرسم في الدالة draw */ }
+}
+function caught() {
+  state = "over";
+  showOverlay(`<h2>✋ أمسكك المهندس!</h2><p>ياسر قال: «يا أمير، الشبكة ما تحب الفوضى!» 😄</p>
+    <div class="opts"><button onclick="startMission(${mi})">حاول مرة ثانية 🔄</button></div>`);
+}
+function chaseWon() {
+  state = "quiz";
+  missionDone();
+}
+
+// ---------- الحلقة ----------
+function update() {
+  if (state !== "play") return;
+  const M = MISSIONS[mi];
+  // الحركة
+  let ax = 0, ay = 0;
+  if (keys.ArrowLeft || keys.KeyA) ax -= 1;
+  if (keys.ArrowRight || keys.KeyD) ax += 1;
+  if (keys.ArrowUp || keys.KeyW) ay -= 1;
+  if (keys.ArrowDown || keys.KeyS) ay += 1;
+  if (joy) { ax += joy.x; ay += joy.y; }
+  if (hideMode) { ax = 0; ay = 0; }
+  const len = Math.hypot(ax, ay) || 1;
+  const sp = 2.1 * Math.min(1, Math.hypot(ax, ay));
+  if (sp > 0.01) {
+    const nx = px + ax / len * sp, ny = py + ay / len * sp;
+    if (canMove(nx, py)) px = nx;
+    if (canMove(px, ny)) py = ny;
+  }
+  if (hideMode && !onHideTile()) hideMode = false;
+  hidden = hideMode;
+  if (fixing) {
+    if (!nearFix()) fixing = false;
+    else if (--fixLeft <= 0) { fixing = false; fixed = true; objs = objs.filter(o => o.id !== "fx"); say("ركّبت الكابل! ✅"); score += 15; hud(); }
+  }
+  if (M.chase) {
+    const graceOn = yas && yas.grace > 0;
+    if (!graceOn && --chaseLeft <= 0) {
+      if (M.fix && !fixed) { chaseLeft = 60; say("لازم تركّب الكابل أولًا! 🔧"); }
+      else if (!M.chase.exit) return chaseWon();
+    }
+    if (M.chase.exit && Math.hypot(px - M.exit[0] * TS, py - M.exit[1] * TS) < 30) { if (hasKey) return chaseWon(); if (frameN % 120 === 0) say("لازم بطاقة الدخول 🪪 قبل الخروج"); }
+    chaseUpdate();
+    if (state !== "play") return;
+    if (frameN % 30 === 0) hud();
+  }
+  const onH = onHideTile() && M.chase;
+  $("btnE").textContent = hideMode ? "🙈 اخرج" : (onH ? "🙈 اختبئ" : "⚡ تفاعل");
+  $("btnE").disabled = !(nearObj() || nearFix() || onH || hideMode);
+}
+let frameN = 0;
+
+function draw() {
+  frameN++;
+  const M = MISSIONS[mi];
+  // أرضية خشبية
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const c = tileAt(x, y), X = x * TS, Y = y * TS;
+    if (c === "#") {
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(X, Y, TS, TS);
+      ctx.fillStyle = "#334155"; ctx.fillRect(X, Y, TS, 5);
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(X, Y + TS - 3, TS, 3);
+      continue;
+    }
+    ctx.fillStyle = (y % 2) ? "#b98b5c" : "#c79a68";
+    ctx.fillRect(X, Y, TS, TS);
+    ctx.fillStyle = "rgba(60,30,10,.18)";
+    ctx.fillRect(X, Y + 10, TS, 1); ctx.fillRect(X, Y + 22, TS, 1);
+    if (c === "h") { ctx.fillStyle = "rgba(15,23,42,.35)"; ctx.fillRect(X, Y, TS, TS); }
+  }
+  // سجادة في منتصف الغرفة
+  ctx.fillStyle = "rgba(127,29,29,.35)";
+  ctx.fillRect(5 * TS, 6 * TS + 6, 6 * TS, 2 * TS - 12);
+  // المكاتب والخزائن
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const c = tileAt(x, y), X = x * TS, Y = y * TS;
+    if (c === "T") {
+      ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(X + 3, Y + 4, TS - 4, TS - 2);
+      ctx.fillStyle = "#e7d3b0"; ctx.fillRect(X + 1, Y + 1, TS - 2, TS - 2);
+      ctx.fillStyle = "#c9a878"; ctx.fillRect(X + 1, Y + TS - 6, TS - 2, 5);
+    }
+    if (c === "C") {
+      ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(X + 3, Y + 4, TS - 4, TS - 2);
+      ctx.fillStyle = "#6b4226"; ctx.fillRect(X + 2, Y + 2, TS - 4, TS - 4);
+      ctx.fillStyle = "#8b5a34"; ctx.fillRect(X + 5, Y + 5, TS - 10, TS - 10);
+      ctx.fillStyle = "#facc15"; ctx.fillRect(X + 15, Y + 14, 2, 4);
+    }
+  }
+  if (M.exit) {
+    ctx.fillStyle = "#16a34a"; ctx.fillRect(M.exit[0] * TS, M.exit[1] * TS, TS, TS);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 10px Tahoma"; ctx.textAlign = "center";
+    ctx.fillText("خروج", M.exit[0] * TS + 16, M.exit[1] * TS + 20);
+  }
+  drawLight();
+  // الكابلات الموصّلة
+  for (const L of links) drawCable(findObj(L[0]), findObj(L[1]), "#facc15");
+  // الكابل الموصّل بالمكتب القريب من أمير أثناء الحمل
+  if (carry) {
+    const src = findObj(carry);
+    if (src) drawCable(src, { x: (px - 16) / TS, y: (py - 16) / TS, pure: true }, "#fb923c", true);
+  }
+  // الكابل المقطوع
+  if (M.fix && objs.some(o => o.id === "fx")) drawBroken(M.fix);
+  for (const o of objs) if (o.id !== "fx") drawDevice(o);
+  if (yas) drawStick(yas.x, yas.y, yas.dir, "#1d4ed8", true, false);
+  drawStick(px, py, 0, "#f8fafc", !!(keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown || keys.KeyA || keys.KeyD || keys.KeyW || keys.KeyS || joy), true);
+  requestAnimationFrame(draw);
+}
+function findObj(id) { return objs.find(o => o.id === id) || (links.length ? null : null); }
+function devCenter(o) { return o.pure ? { x: o.x * TS + 16, y: o.y * TS + 16 } : { x: o.x * TS + 16, y: o.y * TS + 16 }; }
+function drawCable(a, b, color, toHand) {
+  if (!a || !b) return;
+  const A = devCenter(a), B = b.pure ? { x: b.x * TS + 16, y: b.y * TS + 16 } : devCenter(b);
+  const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2 + 26;
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(mx, my, B.x, B.y); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(mx, my, B.x, B.y); ctx.stroke();
+  ctx.lineWidth = 1;
+  if (toHand) { ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(B.x, B.y, 3, 0, 7); ctx.fill(); }
+}
+function drawBroken(fx) {
+  const X = fx[0] * TS + 16, Y = fx[1] * TS + 16;
+  ctx.strokeStyle = "#f97316"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(X - 14, Y); ctx.lineTo(X - 4, Y + 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X + 4, Y - 2); ctx.lineTo(X + 14, Y); ctx.stroke();
+  ctx.lineWidth = 1;
+  if ((frameN >> 4) % 2) { ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(X, Y, 3, 0, 7); ctx.fill(); }
+  ctx.fillStyle = "#fff"; ctx.font = "bold 10px Tahoma"; ctx.textAlign = "center"; ctx.fillText("كابل مقطوع", X, Y + 22);
+}
+function drawDevice(o) {
+  const X = o.x * TS, Y = o.y * TS;
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(X + 4, Y + 26, 26, 4);
+  if (o.id === "card") { ctx.fillStyle = "#e0f2fe"; ctx.fillRect(X + 8, Y + 6, 16, 20); ctx.fillStyle = "#2563eb"; ctx.fillRect(X + 10, Y + 9, 12, 5); }
+  if (o.id === "pc") {
+    ctx.fillStyle = "#1f2937"; ctx.fillRect(X + 3, Y + 4, 26, 18);
+    ctx.fillStyle = "#0ea5e9"; ctx.fillRect(X + 5, Y + 6, 22, 13);
+    ctx.fillStyle = "#e0f2fe"; ctx.fillRect(X + 7, Y + 8, 8, 2); ctx.fillRect(X + 7, Y + 12, 12, 2);
+    ctx.fillStyle = "#334155"; ctx.fillRect(X + 13, Y + 22, 6, 3); ctx.fillRect(X + 9, Y + 25, 14, 2);
+  }
+  if (o.id === "sw") {
+    ctx.fillStyle = "#94a3b8"; ctx.fillRect(X + 1, Y + 10, 30, 14);
+    ctx.fillStyle = "#475569"; ctx.fillRect(X + 1, Y + 22, 30, 2);
+    for (let i = 0; i < 8; i++) { ctx.fillStyle = ((frameN >> 5) + i) % 3 === 0 ? "#22c55e" : "#14532d"; ctx.fillRect(X + 4 + i * 3, Y + 15, 2, 3); }
+  }
+  if (o.id === "rt") {
+    ctx.strokeStyle = "#111827"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X + 8, Y + 12); ctx.lineTo(X + 4, Y + 2); ctx.moveTo(X + 24, Y + 12); ctx.lineTo(X + 28, Y + 2); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = "#111827"; ctx.fillRect(X + 2, Y + 11, 28, 12);
+    ctx.fillStyle = "#22c55e"; ctx.fillRect(X + 5, Y + 16, 3, 3); ctx.fillStyle = "#f59e0b"; ctx.fillRect(X + 10, Y + 16, 3, 3);
+    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(X + 16, Y + 26, 2, 0, 7); ctx.fill();
+  }
+  if (o.id === "ph") {
+    ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.roundRect(X + 9, Y + 2, 14, 27, 3); ctx.fill();
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(X + 11, Y + 5, 10, 19);
+    ctx.fillStyle = "#e0f2fe"; ctx.fillRect(X + 13, Y + 7, 6, 2);
+  }
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 10px Tahoma"; ctx.textAlign = "center";
+  ctx.fillText(name(o.id), X + 16, Y + 36);
+}
+// شخص بأسلوب stickman من الأعلى
+function drawStick(x, y, dir, color, moving, isAmir) {
+  const t = frameN * 0.25, sw = moving ? Math.sin(t) * 5 : 0;
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x, y + 10, 8, 3, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4; ctx.lineCap = "round";
+  // الساقان
+  ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x - 4 + sw, y + 11); ctx.moveTo(x, y + 4); ctx.lineTo(x + 4 - sw, y + 11); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x - 4 + sw, y + 11); ctx.moveTo(x, y + 4); ctx.lineTo(x + 4 - sw, y + 11); ctx.stroke();
+  // الجسم
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 4); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 4); ctx.stroke();
+  // الذراعان
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x - 7 - sw, y + 2); ctx.moveTo(x, y - 4); ctx.lineTo(x + 7 + sw, y + 2); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x - 7 - sw, y + 2); ctx.moveTo(x, y - 4); ctx.lineTo(x + 7 + sw, y + 2); ctx.stroke();
+  ctx.lineCap = "butt";
+  // الرأس
+  ctx.fillStyle = isAmir ? "#f8fafc" : "#f1c49d";
+  ctx.beginPath(); ctx.arc(x, y - 12, 6, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5; ctx.stroke();
+  if (isAmir) {
+    // شماغ أبيض وعقال أسود وبشت أسود
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(x - 6, y - 16, 12, 2);
+    ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.moveTo(x - 9, y - 6); ctx.lineTo(x, y - 2); ctx.lineTo(x + 9, y - 6); ctx.lineTo(x + 6, y + 2); ctx.lineTo(x - 6, y + 2); ctx.fill();
+    ctx.strokeStyle = "#d4a72c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 9, y - 6); ctx.lineTo(x - 6, y + 2); ctx.moveTo(x + 9, y - 6); ctx.lineTo(x + 6, y + 2); ctx.stroke();
+  } else {
+    // خوذة المهندس الصفراء
+    ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(x, y - 13, 6.5, Math.PI, 0); ctx.fill();
+    ctx.fillRect(x - 8, y - 13, 16, 2);
+    ctx.fillStyle = "#1e3a8a"; ctx.fillRect(x - 3, y - 6, 6, 10);
+    // مصباح بيده
+    ctx.fillStyle = "#e5e7eb"; ctx.fillRect(x + 8, y - 4, 4, 3);
+  }
+  if (hidden && isAmir) { ctx.fillStyle = "rgba(15,23,42,.45)"; ctx.beginPath(); ctx.arc(x, y, 18, 0, 7); ctx.fill(); }
+  // اسم
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 10px Tahoma"; ctx.textAlign = "center";
+  ctx.fillText(isAmir ? "أمير" : "ياسر", x, y - 22);
+  if (!isAmir) {
+    ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = "#fde68a";
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 210, dir - .55, dir + .55); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+}
+function drawLight() {
+  const M = MISSIONS[mi];
+  const dark = M.chase ? .5 : 0;
+  if (dark <= 0) return;
+  ctx.save();
+  ctx.fillStyle = `rgba(2,6,23,${dark})`;
+  ctx.fillRect(0, 0, CW, CH);
+  ctx.globalCompositeOperation = "destination-out";
+  const g = ctx.createRadialGradient(px, py, 10, px, py, 80);
+  g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 80, 0, 7); ctx.fill();
+  if (yas) {
+    const gy = ctx.createRadialGradient(yas.x, yas.y, 20, yas.x, yas.y, 180);
+    gy.addColorStop(0, "rgba(0,0,0,.9)"); gy.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gy; ctx.beginPath(); ctx.arc(yas.x, yas.y, 180, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---------- الإدخال ----------
+function showOverlay(html) { $("ov").innerHTML = '<div class="box">' + html + "</div>"; $("ov").style.display = "flex"; }
+addEventListener("keydown", e => { keys[e.code] = true; if (e.code === "KeyE" || e.code === "Space") { e.preventDefault(); doInteract(); } });
+addEventListener("keyup", e => { keys[e.code] = false; if (e.code === "KeyE") fixing = false; });
+const toLog = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width, (e.clientY - r.top) * CH / r.height]; };
+cv.addEventListener("pointerdown", e => {
+  if ($("ov").style.display === "flex") return;
+  const [x, y] = toLog(e);
+  joy = { ox: x, oy: y, x: 0, y: 0 };
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener("pointermove", e => {
+  if (!joy) return;
+  const [x, y] = toLog(e);
+  const dx = x - joy.ox, dy = y - joy.oy, d = Math.hypot(dx, dy);
+  const k = Math.min(1, d / 50);
+  joy.x = d ? dx / d * k : 0; joy.y = d ? dy / d * k : 0;
+});
+cv.addEventListener("pointerup", e => {
+  if (joy) {
+    const [x, y] = toLog(e);
+    if (Math.hypot(x - joy.ox, y - joy.oy) < 8) doInteract();
+  }
+  joy = null;
+});
+$("btnE").addEventListener("click", doInteract);
+$("btnMenu").addEventListener("click", () => {
+  let btns = "";
+  for (let i = 0; i < MAX_M; i++) btns += `<button onclick="startMission(${i})">${i + 1}. ${MISSIONS[i].t}</button>`;
+  showOverlay(`<h2>🗂️ المهام</h2><div class="opts">${btns}</div>`);
+});
+// البداية: ترحيب من أمير ثم المهمة الأولى
+showOverlay(`<h2>🕵️ أمير ضد المهندس ياسر</h2>
+  <p>أهلًا يا أمير! ياسر مهندس شبكات، وأنت بتساعده توصّل الشبكة. بس انتبه: كل ما تخرب شي، ياسر يلاحقك بالمصباح!</p>
+  <p class="muted">تحرّك بالسحب أو الأسهم، والتفاعل بـ E أو زر ⚡. في المطاردة: قف على مكان مظلم (🙈 الزوايا وتحت المكاتب)، واضغط زر 🙈 للاختباء، وكرره للخروج. ياسر يتأخر في البداية قبل ما يلحقك.</p>
+  <div class="opts"><button onclick="startMission(0)">ابدأ المهمة الأولى ▶</button></div>`);
+loadMission(0);
+requestAnimationFrame(draw);
+(function loop() { update(); setTimeout(loop, 16); })();
+</script>
+</body>
+</html>
